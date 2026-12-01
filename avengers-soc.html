@@ -1,0 +1,796 @@
+<title>Avengers SOC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+/* ============================================================
+   AVENGERS SOC — Security Operations Dashboard
+   Layout: 3-panel command center, dark base + vivid system colors
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* Core palette */
+  --bg:         #07080f;
+  --bg2:        #0d0f1c;
+  --bg3:        #131627;
+  --border:     rgba(255,255,255,0.08);
+  --fg:         #e8ecf4;
+  --fg2:        #8a93b0;
+  --fg3:        #555e7a;
+
+  /* System accent colors */
+  --cyan:       #00e5ff;
+  --cyan-glow:  rgba(0,229,255,0.18);
+  --cyan-dim:   rgba(0,229,255,0.07);
+  --pink:       #ff2d78;
+  --pink-glow:  rgba(255,45,120,0.18);
+  --pink-dim:   rgba(255,45,120,0.07);
+  --lime:       #b8ff00;
+  --lime-glow:  rgba(184,255,0,0.18);
+  --lime-dim:   rgba(184,255,0,0.07);
+
+  /* Severity */
+  --crit:       #ff3b30;
+  --warn:       #ff9f0a;
+  --safe:       #30d158;
+  --info:       #64d2ff;
+
+  /* Type */
+  --font-head:  'Space Grotesk', system-ui, sans-serif;
+  --font-body:  'Inter', system-ui, sans-serif;
+  --font-mono:  'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 14px;
+  min-height: 100vh;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+
+/* ── Header ───────────────────────────────────────────────── */
+.header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 50;
+  background: rgba(7,8,15,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 60;
+  background: rgba(7,8,15,0.92);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.logo-title {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.logo-title span {
+  background: linear-gradient(135deg, var(--cyan), var(--pink), var(--lime));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--fg2);
+}
+
+.live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--safe);
+  font-weight: 500;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--safe);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+#clock { color: var(--fg2); }
+
+/* ── Main layout ──────────────────────────────────────────── */
+.main {
+  padding: 24px 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Stat row ─────────────────────────────────────────────── */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stat-tile {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-tile::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.stat-tile.cyan::before { background: var(--cyan); }
+.stat-tile.pink::before { background: var(--pink); }
+.stat-tile.lime::before { background: var(--lime); }
+.stat-tile.crit::before { background: var(--crit); }
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg3);
+}
+
+.stat-value {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.stat-tile.cyan .stat-value { color: var(--cyan); }
+.stat-tile.pink .stat-value { color: var(--pink); }
+.stat-tile.lime .stat-value { color: var(--lime); }
+.stat-tile.crit .stat-value { color: var(--crit); }
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--fg3);
+  font-family: var(--font-mono);
+}
+
+/* ── Three-panel row ─────────────────────────────────────── */
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.panel.email .panel-dot { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.panel.sentinel .panel-dot { background: var(--pink); box-shadow: 0 0 8px var(--pink); }
+.panel.ledger .panel-dot { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+
+.panel-title {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+
+.panel.email .panel-title { color: var(--cyan); }
+.panel.sentinel .panel-title { color: var(--pink); }
+.panel.ledger .panel-title { color: var(--lime); }
+
+.panel-badge {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.panel.email .panel-badge { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); }
+.panel.sentinel .panel-badge { background: var(--pink-dim); color: var(--pink); border: 1px solid rgba(255,45,120,0.2); }
+.panel.ledger .panel-badge { background: var(--lime-dim); color: var(--lime); border: 1px solid rgba(184,255,0,0.2); }
+
+.panel-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 260px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.panel-body::-webkit-scrollbar { width: 4px; }
+.panel-body::-webkit-scrollbar-track { background: transparent; }
+.panel-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ── Event / entry rows ───────────────────────────────────── */
+.event-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  animation: slideIn 0.3s ease;
+  min-width: 0;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.event-sev {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-family: var(--font-mono);
+}
+
+.sev-CRIT { background: rgba(255,59,48,0.2); color: var(--crit); border: 1px solid rgba(255,59,48,0.3); }
+.sev-WARN { background: rgba(255,159,10,0.2); color: var(--warn); border: 1px solid rgba(255,159,10,0.3); }
+.sev-SAFE { background: rgba(48,209,88,0.15); color: var(--safe); border: 1px solid rgba(48,209,88,0.25); }
+.sev-INFO { background: rgba(100,210,255,0.15); color: var(--info); border: 1px solid rgba(100,210,255,0.25); }
+.sev-PASS { background: rgba(48,209,88,0.15); color: var(--safe); border: 1px solid rgba(48,209,88,0.25); }
+.sev-LOCK { background: rgba(255,45,120,0.15); color: var(--pink); border: 1px solid rgba(255,45,120,0.25); }
+.sev-LOG  { background: rgba(184,255,0,0.12); color: var(--lime); border: 1px solid rgba(184,255,0,0.2); }
+
+.event-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-msg {
+  font-size: 12px;
+  color: var(--fg);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.event-time {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--fg3);
+  margin-top: 2px;
+}
+
+/* ── Bottom row: activity chart + audit tail ──────────────── */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.chart-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.chart-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chart-panel-title {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg2);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.chart-wrap {
+  padding: 16px;
+}
+
+canvas#threatChart {
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+
+.audit-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.audit-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.audit-body::-webkit-scrollbar { width: 4px; }
+.audit-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.audit-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg2);
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  min-width: 0;
+  animation: slideIn 0.3s ease;
+}
+
+.audit-row:last-child { border-bottom: none; }
+.audit-hash { color: var(--lime); flex-shrink: 0; }
+.audit-action { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audit-ts { color: var(--fg3); flex-shrink: 0; }
+
+/* ── Legend row ───────────────────────────────────────────── */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--fg3);
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .panels { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .bottom-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 500px) {
+  .header-meta .uptime { display: none; }
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+
+<!-- Header -->
+<header class="header">
+  <div class="logo">
+    <svg class="logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="16,2 30,10 30,22 16,30 2,22 2,10" fill="none" stroke="url(#hex-grad)" stroke-width="1.5"/>
+      <polygon points="16,7 25,12 25,20 16,25 7,20 7,12" fill="url(#hex-inner)" opacity="0.3"/>
+      <circle cx="16" cy="16" r="3" fill="url(#hex-grad)"/>
+      <line x1="16" y1="7" x2="16" y2="13" stroke="url(#hex-grad)" stroke-width="1"/>
+      <line x1="16" y1="19" x2="16" y2="25" stroke="url(#hex-grad)" stroke-width="1"/>
+      <line x1="7" y1="12" x2="13" y2="15" stroke="#ff2d78" stroke-width="1"/>
+      <line x1="19" y1="17" x2="25" y2="20" stroke="#ff2d78" stroke-width="1"/>
+      <line x1="25" y1="12" x2="19" y2="15" stroke="#b8ff00" stroke-width="1"/>
+      <line x1="13" y1="17" x2="7" y2="20" stroke="#b8ff00" stroke-width="1"/>
+      <defs>
+        <linearGradient id="hex-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#00e5ff"/>
+          <stop offset="100%" stop-color="#ff2d78"/>
+        </linearGradient>
+        <linearGradient id="hex-inner" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#00e5ff"/>
+          <stop offset="100%" stop-color="#b8ff00"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="logo-title"><span>Avengers SOC</span></div>
+  </div>
+  <div class="header-meta">
+    <div class="live-indicator"><span class="live-dot"></span>LIVE</div>
+    <div class="uptime">UPTIME <span id="uptime">00:00:00</span></div>
+    <div id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Stat tiles -->
+  <div class="stat-row">
+    <div class="stat-tile cyan">
+      <div class="stat-label">Emails Scanned</div>
+      <div class="stat-value" id="stat-emails">0</div>
+      <div class="stat-sub">+<span id="stat-emails-rate">0</span>/min</div>
+    </div>
+    <div class="stat-tile crit">
+      <div class="stat-label">Threats Blocked</div>
+      <div class="stat-value" id="stat-threats">0</div>
+      <div class="stat-sub">DKIM·SPF·Classifier</div>
+    </div>
+    <div class="stat-tile pink">
+      <div class="stat-label">Sentinel Locks</div>
+      <div class="stat-value" id="stat-locks">0</div>
+      <div class="stat-sub">duplicate-safe</div>
+    </div>
+    <div class="stat-tile lime">
+      <div class="stat-label">Ledger Entries</div>
+      <div class="stat-value" id="stat-ledger">0</div>
+      <div class="stat-sub">immutable</div>
+    </div>
+  </div>
+
+  <!-- Three system panels -->
+  <div class="panels">
+
+    <!-- Email Threat Detector -->
+    <div class="panel email">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <div class="panel-dot"></div>
+          <div class="panel-title">Email Threat Detector</div>
+        </div>
+        <div class="panel-badge">IFF-2026-11</div>
+      </div>
+      <div class="panel-body" id="email-feed"></div>
+    </div>
+
+    <!-- Sentinel Guard -->
+    <div class="panel sentinel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <div class="panel-dot"></div>
+          <div class="panel-title">Sentinel Guard Engine</div>
+        </div>
+        <div class="panel-badge">8 TESTS</div>
+      </div>
+      <div class="panel-body" id="sentinel-feed"></div>
+    </div>
+
+    <!-- Immutable State Ledger -->
+    <div class="panel ledger">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <div class="panel-dot"></div>
+          <div class="panel-title">Immutable State Ledger</div>
+        </div>
+        <div class="panel-badge">APPEND-ONLY</div>
+      </div>
+      <div class="panel-body" id="ledger-feed"></div>
+    </div>
+
+  </div>
+
+  <!-- Bottom row -->
+  <div class="bottom-row">
+
+    <!-- Threat activity chart -->
+    <div class="chart-panel">
+      <div class="chart-panel-header">
+        <div class="chart-panel-title">Threat Activity — Last 60s</div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>Scanned</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--crit)"></div>Blocked</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="threatChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Audit tail -->
+    <div class="audit-panel">
+      <div class="chart-panel-header">
+        <div class="chart-panel-title">Audit Trail</div>
+        <div class="panel-badge" style="background:var(--lime-dim);color:var(--lime);border:1px solid rgba(184,255,0,0.2);font-size:10px;font-family:var(--font-mono);padding:2px 8px;border-radius:999px;">HASH-CHAIN</div>
+      </div>
+      <div class="audit-body" id="audit-trail"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ── Utilities ────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const shortHash = () => Math.random().toString(16).slice(2,10).toUpperCase();
+const now = () => { const d=new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+
+// ── Clock & uptime ───────────────────────────────────────────
+let startTime = Date.now();
+function tick() {
+  const d = new Date();
+  $('clock').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const elapsed = Math.floor((Date.now()-startTime)/1000);
+  $('uptime').textContent = `${pad(Math.floor(elapsed/3600))}:${pad(Math.floor((elapsed%3600)/60))}:${pad(elapsed%60)}`;
+}
+setInterval(tick, 1000); tick();
+
+// ── Counters ─────────────────────────────────────────────────
+let counters = { emails:0, threats:0, locks:0, ledger:0 };
+let emailRate = 0, rateWindow = [];
+
+function updateStats() {
+  $('stat-emails').textContent  = counters.emails.toLocaleString();
+  $('stat-threats').textContent = counters.threats.toLocaleString();
+  $('stat-locks').textContent   = counters.locks.toLocaleString();
+  $('stat-ledger').textContent  = counters.ledger.toLocaleString();
+  $('stat-emails-rate').textContent = emailRate;
+}
+
+// ── Chart ────────────────────────────────────────────────────
+const canvas = $('threatChart');
+const ctx = canvas.getContext('2d');
+const CHART_POINTS = 30;
+let chartScanned = Array(CHART_POINTS).fill(0);
+let chartBlocked = Array(CHART_POINTS).fill(0);
+
+function resizeCanvas() {
+  canvas.width = canvas.offsetWidth * devicePixelRatio;
+  canvas.height = canvas.offsetHeight * devicePixelRatio;
+}
+resizeCanvas();
+
+function drawChart() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const maxV = Math.max(1, ...chartScanned, ...chartBlocked);
+  const pad = { t:10, r:4, b:20, l:28 };
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+  const step = cw / (CHART_POINTS-1);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  [0.25,0.5,0.75,1].forEach(f => {
+    const y = pad.t + ch*(1-f);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+cw,y); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.18)';
+    ctx.font = `${10*devicePixelRatio}px JetBrains Mono`;
+    ctx.textAlign='right';
+    ctx.fillText(Math.round(maxV*f), pad.l-4, y+3*devicePixelRatio);
+  });
+
+  function drawLine(data, color, fillColor) {
+    ctx.beginPath();
+    data.forEach((v,i) => {
+      const x = pad.l + i*step;
+      const y = pad.t + ch*(1 - v/maxV);
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    // fill
+    const gradFill = ctx.createLinearGradient(0, pad.t, 0, pad.t+ch);
+    gradFill.addColorStop(0, fillColor);
+    gradFill.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.lineTo(pad.l+cw, pad.t+ch);
+    ctx.lineTo(pad.l, pad.t+ch);
+    ctx.closePath();
+    ctx.fillStyle = gradFill;
+    ctx.fill();
+
+    ctx.beginPath();
+    data.forEach((v,i) => {
+      const x = pad.l + i*step;
+      const y = pad.t + ch*(1 - v/maxV);
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2*devicePixelRatio;
+    ctx.lineJoin='round';
+    ctx.stroke();
+  }
+
+  drawLine(chartScanned, '#00e5ff', 'rgba(0,229,255,0.15)');
+  drawLine(chartBlocked, '#ff3b30', 'rgba(255,59,48,0.15)');
+}
+
+// ── Feed helpers ─────────────────────────────────────────────
+function addRow(feedId, sev, msg) {
+  const feed = $(feedId);
+  const row = document.createElement('div');
+  row.className = 'event-row';
+  row.innerHTML = `
+    <span class="event-sev sev-${sev}">${sev}</span>
+    <div class="event-info">
+      <div class="event-msg">${msg}</div>
+      <div class="event-time">${now()}</div>
+    </div>`;
+  feed.prepend(row);
+  while(feed.children.length > 20) feed.removeChild(feed.lastChild);
+}
+
+function addAudit(action) {
+  const trail = $('audit-trail');
+  const row = document.createElement('div');
+  row.className = 'audit-row';
+  row.innerHTML = `<span class="audit-hash">${shortHash()}</span><span class="audit-action">${action}</span><span class="audit-ts">${now()}</span>`;
+  trail.prepend(row);
+  while(trail.children.length > 30) trail.removeChild(trail.lastChild);
+}
+
+// ── Simulation data ───────────────────────────────────────────
+const emailEvents = [
+  ['CRIT','Spoofed sender detected: admin@gov-secure.cc → DKIM FAIL'],
+  ['CRIT','Phishing link in body: hxxps://login-verify[.]io → BLOCKED'],
+  ['WARN','SPF softfail: mail from unknown relay 185.220.x.x'],
+  ['WARN','Confidence score 0.72 — escalated to human review'],
+  ['SAFE','DKIM ✓ · SPF ✓ · Score 0.08 — delivered'],
+  ['SAFE','Header auth passed — newsletter@trusted.org'],
+  ['INFO','Attachment scan: .pdf clean, no macros'],
+  ['CRIT','Lookalike domain: paypa1.support.net → quarantined'],
+  ['WARN','Missing DMARC policy — sender flagged for monitoring'],
+  ['SAFE','Confidence 0.03 — transactional receipt, delivered'],
+];
+
+const sentinelEvents = [
+  ['LOCK','Duplicate txn blocked: TXN-8842 already committed'],
+  ['PASS','Guard cleared: TXN-9103 — idempotency key validated'],
+  ['LOCK','Race condition caught: concurrent write on key ACCT-5571'],
+  ['PASS','8 automated tests passed — all guards nominal'],
+  ['LOCK','Replay attack blocked: stale nonce rejected'],
+  ['PASS','State transition valid: PENDING → CLEARED'],
+  ['WARN','Retry storm detected: 14 attempts on TXN-7724'],
+  ['PASS','Dedup window matched — idempotent success returned'],
+];
+
+const ledgerEvents = [
+  ['LOG','APPEND email_scan_result hash:3FA1 confidence:0.08'],
+  ['LOG','APPEND sentinel_guard_pass txn:TXN-9103 ts:sealed'],
+  ['LOG','APPEND threat_blocked sender:spoofed@evil.cc'],
+  ['LOG','APPEND dkim_fail domain:gov-secure.cc'],
+  ['LOG','APPEND escalation_created ticket:ESC-0042'],
+  ['LOG','APPEND audit_checkpoint block:sealed entries:50'],
+  ['LOG','APPEND classifier_run model:v2.1 latency:38ms'],
+  ['LOG','APPEND review_resolved analyst:system verdict:MALICIOUS'],
+];
+
+// ── Tick simulation ───────────────────────────────────────────
+let tick_n = 0;
+function simTick() {
+  tick_n++;
+
+  // Email feed
+  const [esev, emsg] = pick(emailEvents);
+  addRow('email-feed', esev, emsg);
+  counters.emails += rand(1,4);
+  if(esev === 'CRIT') counters.threats++;
+
+  // Sentinel (every 2 ticks)
+  if(tick_n % 2 === 0) {
+    const [ssev, smsg] = pick(sentinelEvents);
+    addRow('sentinel-feed', ssev, smsg);
+    if(ssev === 'LOCK') counters.locks++;
+  }
+
+  // Ledger (every tick)
+  const [lsev, lmsg] = pick(ledgerEvents);
+  addRow('ledger-feed', lsev, lmsg);
+  counters.ledger++;
+
+  // Audit trail
+  if(tick_n % 3 === 0) addAudit(lmsg.replace('APPEND ',''));
+
+  // Chart update
+  chartScanned.push(rand(3,10));
+  chartBlocked.push(rand(0,3));
+  chartScanned.shift();
+  chartBlocked.shift();
+
+  // Rate calc (last 10 ticks ≈ 25s)
+  rateWindow.push(rand(1,4));
+  if(rateWindow.length > 10) rateWindow.shift();
+  emailRate = Math.round(rateWindow.reduce((a,b)=>a+b,0)/rateWindow.length * 2.4);
+
+  updateStats();
+  drawChart();
+}
+
+// Initial seed
+for(let i=0;i<6;i++) simTick();
+
+setInterval(simTick, 2500);
+
+window.addEventListener('resize', () => { resizeCanvas(); drawChart(); });
+</script>
