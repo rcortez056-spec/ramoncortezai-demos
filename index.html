@@ -1,0 +1,165 @@
+<title>Ramon Cortez AI — Demo Suite</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+:root {
+  --bg: #050508;
+  --bg2: #0d0d14;
+  --border: rgba(255,255,255,0.08);
+  --fg: #eceef5;
+  --fg2: #7a8299;
+  --gold: #ffd60a;
+  --cyan: #00e5ff;
+  --pink: #ff2d78;
+  --lime: #b8ff00;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.name {
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+
+.sub {
+  font-size: 15px;
+  color: var(--fg2);
+  max-width: 420px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 700px;
+}
+
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 24px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s, transform 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card:hover { transform: translateY(-3px); }
+
+.card.ars  { border-color: rgba(255,214,10,0.25); }
+.card.ars:hover  { border-color: rgba(255,214,10,0.5); }
+.card.soc  { border-color: rgba(0,229,255,0.2); }
+.card.soc:hover  { border-color: rgba(0,229,255,0.4); }
+
+.card-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: inline-flex;
+  width: fit-content;
+}
+
+.ars .card-tag  { background: rgba(255,214,10,0.1); color: var(--gold); border: 1px solid rgba(255,214,10,0.2); }
+.soc .card-tag  { background: rgba(0,229,255,0.08); color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); }
+
+.card-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--fg2);
+  line-height: 1.6;
+}
+
+.card-arrow {
+  font-size: 18px;
+  margin-top: 4px;
+  opacity: 0.4;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.card:hover .card-arrow { opacity: 1; transform: translateX(4px); }
+
+footer {
+  margin-top: 48px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--fg2);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+footer a { color: var(--fg2); text-decoration: none; }
+footer a:hover { color: var(--fg); }
+</style>
+
+<div class="hero">
+  <div class="name">Ramon Cortez · AI Architect</div>
+  <h1>Cybersecurity<br>Demo Suite</h1>
+  <p class="sub">Autonomous AI systems for real-time threat detection, reasoning, and response.</p>
+</div>
+
+<div class="cards">
+  <a class="card ars" href="/ars-demo.html">
+    <span class="card-tag">ARS</span>
+    <div class="card-title">Autonomous Reasoning System</div>
+    <div class="card-desc">AI reasons through threats step by step — DKIM, SPF, payload analysis — then makes autonomous BLOCK / QUARANTINE / CLEAR decisions with full explainability.</div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="card soc" href="/avengers-soc.html">
+    <span class="card-tag">SOC</span>
+    <div class="card-title">Avengers Security Operations</div>
+    <div class="card-desc">Three AI systems unified in one live command center — Email Threat Detector, Sentinel Guard Engine, and Immutable State Ledger running in real time.</div>
+    <div class="card-arrow">→</div>
+  </a>
+</div>
+
+<footer>
+  <a href="https://linkedin.com/in/ramon-cortez-a227a2112" target="_blank">linkedin.com/in/ramon-cortez-a227a2112</a>
+</footer>
