@@ -66,7 +66,7 @@ h1 {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
   width: 100%;
-  max-width: 700px;
+  max-width: 960px;
 }
 
 .card {
@@ -88,6 +88,8 @@ h1 {
 .card.ars:hover  { border-color: rgba(255,214,10,0.5); }
 .card.soc  { border-color: rgba(0,229,255,0.2); }
 .card.soc:hover  { border-color: rgba(0,229,255,0.4); }
+.card.git  { border-color: rgba(0,255,136,0.2); }
+.card.git:hover  { border-color: rgba(0,255,136,0.4); }
 
 .card-tag {
   font-family: 'JetBrains Mono', monospace;
@@ -103,6 +105,7 @@ h1 {
 
 .ars .card-tag  { background: rgba(255,214,10,0.1); color: var(--gold); border: 1px solid rgba(255,214,10,0.2); }
 .soc .card-tag  { background: rgba(0,229,255,0.08); color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); }
+.git .card-tag  { background: rgba(0,255,136,0.08); color: #00ff88; border: 1px solid rgba(0,255,136,0.2); }
 
 .card-title {
   font-size: 20px;
@@ -156,6 +159,13 @@ footer a:hover { color: var(--fg); }
     <span class="card-tag">SOC</span>
     <div class="card-title">Avengers Security Operations</div>
     <div class="card-desc">Three AI systems unified in one live command center — Email Threat Detector, Sentinel Guard Engine, and Immutable State Ledger running in real time.</div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="card git" href="/gitbridge-demo.html">
+    <span class="card-tag">GitBridge AI</span>
+    <div class="card-title">Natural Language GitHub Interface</div>
+    <div class="card-desc">Talk to your repo like it's a teammate. Ask in plain English — commits, diffs, branches, issues. The agent parses intent, routes the query, and shows the action log live.</div>
     <div class="card-arrow">→</div>
   </a>
 </div>
