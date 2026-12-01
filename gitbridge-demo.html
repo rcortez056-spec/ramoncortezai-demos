@@ -99,7 +99,25 @@ body {
   transition: background 0.2s;
 }
 
-.live-toggle.active .toggle-dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.live-toggle.active .toggle-dot { background: var(--green); box-shadow: 0 0 6px var(--green); animation: none; }
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0,255,136,0.5); background: var(--fg3); }
+  50% { box-shadow: 0 0 0 4px rgba(0,255,136,0.15); background: rgba(0,255,136,0.6); }
+}
+
+.toggle-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+.toggle-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--green);
+  opacity: 0.7;
+  letter-spacing: 0.08em;
+  margin-left: 2px;
+  transition: opacity 0.3s;
+}
+.live-toggle.active .toggle-hint { display: none; }
 
 .toggle-label {
   font-family: 'JetBrains Mono', monospace;
@@ -531,6 +549,7 @@ body {
     <div class="live-toggle" id="liveToggle" onclick="toggleLive()">
       <div class="toggle-dot"></div>
       <span class="toggle-label">LIVE MODE</span>
+      <span class="toggle-hint">← TRY</span>
     </div>
   </div>
 </div>
