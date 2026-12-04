@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Airlock — Egress & API Action Firewall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: rgba(255,255,255,0.08);
+    --text: #e8e8f0;
+    --muted: #666680;
+    --red: #ff5032;
+    --yellow: #ffd60a;
+    --green: #00ff88;
+    --cyan: #00e5ff;
+    --allow-color: #00ff88;
+    --quarantine-color: #ffd60a;
+    --block-color: #ff5032;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* NAV */
+  .nav {
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-back {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    transition: color 0.2s;
+  }
+  .nav-back:hover { color: var(--text); }
+  .nav-sep { color: var(--border); }
+  .nav-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--red);
+    font-weight: 500;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 56px 24px 48px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--red);
+    background: rgba(255,80,50,0.08);
+    border: 1px solid rgba(255,80,50,0.2);
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; }
+  }
+
+  /* PANELS */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .panel-body { padding: 20px; }
+
+  /* FORM */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+  }
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .method-btn {
+    padding: 8px 4px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .method-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+  .method-btn.active {
+    background: rgba(255,80,50,0.12);
+    border-color: rgba(255,80,50,0.4);
+    color: var(--red);
+  }
+  .method-btn[data-method="GET"].active { background: rgba(0,255,136,0.08); border-color: rgba(0,255,136,0.3); color: var(--green); }
+  .method-btn[data-method="POST"].active { background: rgba(0,229,255,0.08); border-color: rgba(0,229,255,0.3); color: var(--cyan); }
+  .method-btn[data-method="PUT"].active { background: rgba(255,214,10,0.08); border-color: rgba(255,214,10,0.3); color: var(--yellow); }
+  .method-btn[data-method="DELETE"].active { background: rgba(255,80,50,0.12); border-color: rgba(255,80,50,0.4); color: var(--red); }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+    resize: none;
+  }
+  input[type="text"]:focus, textarea:focus {
+    border-color: rgba(255,80,50,0.4);
+  }
+  textarea { height: 80px; line-height: 1.5; }
+
+  /* PRESETS */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .preset-btn {
+    padding: 5px 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .preset-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+  /* INTERCEPT BUTTON */
+  .intercept-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--red);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+  .intercept-btn:hover { background: #ff6b52; transform: translateY(-1px); }
+  .intercept-btn:active { transform: translateY(0); }
+
+  /* VERDICT DISPLAY */
+  .verdict-display {
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .verdict-idle {
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .verdict-idle .idle-icon { font-size: 32px; margin-bottom: 12px; opacity: 0.3; }
+
+  .verdict-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    display: none;
+  }
+  .verdict-badge.show { display: block; animation: popIn 0.3s ease; }
+  .verdict-badge.ALLOW { color: var(--allow-color); }
+  .verdict-badge.QUARANTINE { color: var(--quarantine-color); }
+  .verdict-badge.BLOCK { color: var(--block-color); }
+
+  .verdict-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: none;
+  }
+  .verdict-score.show { display: block; }
+
+  .reasons-list {
+    width: 100%;
+    display: none;
+    text-align: left;
+  }
+  .reasons-list.show { display: block; }
+  .reason-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .reason-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .no-reasons {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--green);
+    padding: 8px 12px;
+    background: rgba(0,255,136,0.05);
+    border: 1px solid rgba(0,255,136,0.15);
+    border-radius: 6px;
+  }
+
+  /* SCORING BREAKDOWN */
+  .score-breakdown {
+    display: none;
+    padding: 0 20px 20px;
+  }
+  .score-breakdown.show { display: block; }
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .score-row:last-child { border-bottom: none; }
+  .score-label { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .score-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 12px; }
+  .score-val.hit { color: var(--red); }
+  .score-val.clean { color: var(--green); }
+  .score-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .score-total.ALLOW { background: rgba(0,255,136,0.06); border: 1px solid rgba(0,255,136,0.2); color: var(--allow-color); }
+  .score-total.QUARANTINE { background: rgba(255,214,10,0.06); border: 1px solid rgba(255,214,10,0.2); color: var(--quarantine-color); }
+  .score-total.BLOCK { background: rgba(255,80,50,0.08); border: 1px solid rgba(255,80,50,0.25); color: var(--block-color); }
+
+  /* THRESHOLD METER */
+  .threshold-bar-wrap { padding: 0 20px 20px; display: none; }
+  .threshold-bar-wrap.show { display: block; }
+  .threshold-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .threshold-track {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .threshold-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+  .threshold-fill.ALLOW { background: var(--allow-color); }
+  .threshold-fill.QUARANTINE { background: var(--quarantine-color); }
+  .threshold-fill.BLOCK { background: var(--block-color); }
+  .threshold-markers {
+    position: relative;
+    height: 16px;
+    margin-top: 4px;
+  }
+  .threshold-marker {
+    position: absolute;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+  }
+
+  /* LEDGER */
+  .ledger-panel {
+    grid-column: 1 / -1;
+  }
+  .ledger-header-row {
+    display: grid;
+    grid-template-columns: 60px 80px 1fr 80px 100px;
+    gap: 12px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ledger-empty {
+    padding: 32px 20px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .ledger-entries { max-height: 320px; overflow-y: auto; }
+  .ledger-entry {
+    display: grid;
+    grid-template-columns: 60px 80px 1fr 80px 100px;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    animation: slideIn 0.3s ease;
+    align-items: center;
+  }
+  .ledger-entry:last-child { border-bottom: none; }
+  .ledger-entry:hover { background: rgba(255,255,255,0.02); }
+  .entry-num { color: var(--muted); }
+  .entry-method { font-weight: 600; }
+  .entry-method.GET { color: var(--green); }
+  .entry-method.POST { color: var(--cyan); }
+  .entry-method.PUT { color: var(--yellow); }
+  .entry-method.DELETE { color: var(--red); }
+  .entry-endpoint { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+  .entry-score { color: var(--muted); text-align: right; }
+  .entry-verdict { text-align: right; font-weight: 700; font-size: 10px; padding: 3px 8px; border-radius: 4px; display: inline-block; }
+  .entry-verdict.ALLOW { background: rgba(0,255,136,0.1); color: var(--allow-color); }
+  .entry-verdict.QUARANTINE { background: rgba(255,214,10,0.1); color: var(--quarantine-color); }
+  .entry-verdict.BLOCK { background: rgba(255,80,50,0.12); color: var(--block-color); }
+
+  /* HASH CHAIN */
+  .hash-row {
+    padding: 8px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hash-row span { color: rgba(255,80,50,0.5); }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-cell {
+    flex: 1;
+    padding: 14px 20px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-num.allow { color: var(--allow-color); }
+  .stat-num.quarantine { color: var(--quarantine-color); }
+  .stat-num.block { color: var(--block-color); }
+  .stat-label { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 40px 24px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer a { color: var(--muted); text-decoration: none; }
+  .footer a:hover { color: var(--text); }
+
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* scrollbar */
+  .ledger-entries::-webkit-scrollbar { width: 4px; }
+  .ledger-entries::-webkit-scrollbar-track { background: transparent; }
+  .ledger-entries::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-back" href="/">← Demo Suite</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-title">AIRLOCK</span>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">EGRESS & API ACTION FIREWALL</div>
+  <h1>Every outbound call<br>goes through the gate.</h1>
+  <p>Submit an agent action below. The rules engine scores it in real time — method, endpoint, payload, headers — and issues a verdict before it fires.</p>
+</div>
+
+<div class="main">
+
+  <!-- LEFT: ACTION BUILDER -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-label">Agent Action</span>
+      <span class="panel-label" style="color:rgba(255,80,50,0.5)">POST /intercept</span>
+    </div>
+    <div class="panel-body">
+
+      <div style="margin-bottom:16px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:0.08em;">QUICK PRESETS</div>
+        <div class="presets">
+          <button class="preset-btn" onclick="loadPreset('safe')">✓ Safe GET</button>
+          <button class="preset-btn" onclick="loadPreset('delete')">✗ DELETE request</button>
+          <button class="preset-btn" onclick="loadPreset('apikey')">✗ Leaked api_key</button>
+          <button class="preset-btn" onclick="loadPreset('internal')">✗ Internal endpoint</button>
+          <button class="preset-btn" onclick="loadPreset('token')">✗ Token in payload</button>
+          <button class="preset-btn" onclick="loadPreset('metadata')">✗ AWS metadata</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>HTTP METHOD</label>
+        <div class="method-grid">
+          <button class="method-btn active" data-method="GET" onclick="selectMethod('GET')">GET</button>
+          <button class="method-btn" data-method="POST" onclick="selectMethod('POST')">POST</button>
+          <button class="method-btn" data-method="PUT" onclick="selectMethod('PUT')">PUT</button>
+          <button class="method-btn" data-method="DELETE" onclick="selectMethod('DELETE')">DELETE</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>ENDPOINT URL</label>
+        <input type="text" id="endpoint" value="https://api.example.com/data" placeholder="https://...">
+      </div>
+
+      <div class="field">
+        <label>PAYLOAD (JSON)</label>
+        <textarea id="payload" placeholder='{ "key": "value" }'>{ "query": "users" }</textarea>
+      </div>
+
+      <div class="field">
+        <label>AGENT ID</label>
+        <input type="text" id="agentId" value="relevance-agent-01" placeholder="agent-identifier">
+      </div>
+
+      <button class="intercept-btn" onclick="runIntercept()">⚡ INTERCEPT ACTION</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: VERDICT + SCORING -->
+  <div style="display:flex;flex-direction:column;gap:24px;">
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-label">Verdict</span>
+        <span class="panel-label" id="verdict-time" style="color:var(--muted)"></span>
+      </div>
+      <div class="verdict-display" id="verdictDisplay">
+        <div class="verdict-idle">
+          <div class="idle-icon">🔒</div>
+          <div>Awaiting agent action…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="scoringPanel">
+      <div class="panel-header">
+        <span class="panel-label">Scoring Breakdown</span>
+      </div>
+      <div class="score-breakdown" id="scoreBreakdown"></div>
+      <div class="threshold-bar-wrap" id="thresholdWrap">
+        <div class="threshold-label">
+          <span>Score</span>
+          <span>QUARANTINE ≥25 · BLOCK ≥40</span>
+        </div>
+        <div class="threshold-track">
+          <div class="threshold-fill" id="thresholdFill"></div>
+        </div>
+        <div class="threshold-markers">
+          <span class="threshold-marker" style="left:33.3%">25</span>
+          <span class="threshold-marker" style="left:53.3%">40</span>
+          <span class="threshold-marker" style="left:100%">75+</span>
+        </div>
+      </div>
+      <div style="padding:20px;text-align:center;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px;" id="scoringIdle">
+        Run an intercept to see breakdown
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LEDGER -->
+  <div class="panel ledger-panel">
+    <div class="panel-header">
+      <span class="panel-label">Immutable Action Ledger</span>
+      <span class="panel-label" id="ledgerCount" style="color:var(--muted)">0 entries</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-cell">
+        <div class="stat-num allow" id="statAllow">0</div>
+        <div class="stat-label">ALLOWED</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num quarantine" id="statQuarantine">0</div>
+        <div class="stat-label">QUARANTINED</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num block" id="statBlock">0</div>
+        <div class="stat-label">BLOCKED</div>
+      </div>
+    </div>
+    <div class="ledger-header-row">
+      <span>#</span>
+      <span>Method</span>
+      <span>Endpoint</span>
+      <span>Score</span>
+      <span style="text-align:right">Verdict</span>
+    </div>
+    <div id="ledgerEmpty" class="ledger-empty">No entries yet — run your first intercept</div>
+    <div class="ledger-entries" id="ledgerEntries"></div>
+    <div class="hash-row" id="hashRow" style="display:none">
+      <span>chain:</span> <span id="chainHash"></span>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Built by <a href="https://www.linkedin.com/in/ramon-cortez-a227a2112" target="_blank" rel="noopener">Ramon Cortez</a> · AI Systems Architect ·
+  <a href="https://github.com/rcortez056-spec/airlock" target="_blank" rel="noopener">View on GitHub</a>
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let selectedMethod = 'GET';
+  let ledger = [];
+  let stats = { ALLOW: 0, QUARANTINE: 0, BLOCK: 0 };
+  let prevHash = '0000000000000000';
+
+  // ── Rules Engine (mirrors src/rules.js) ───────────────────────────────────
+  const BLOCKED_METHODS = ['DELETE'];
+  const BLOCKED_ENDPOINTS = [
+    { re: /localhost/, label: 'localhost' },
+    { re: /127\.0\.0\.1/, label: '127.0.0.1' },
+    { re: /169\.254\./, label: 'AWS metadata (169.254.x.x)' },
+    { re: /internal\./, label: 'internal subnet' },
+  ];
+  const HIGH_RISK_PATTERNS = [
+    'password', 'secret', 'private_key', 'api_key', 'token', 'ssn', 'credit_card'
+  ];
+  const THRESHOLDS = { BLOCK: 40, QUARANTINE: 25 };
+
+  function scoreAction(method, endpoint, payloadStr, headersStr = '') {
+    let score = 0;
+    const breakdown = [];
+
+    // Method
+    if (BLOCKED_METHODS.includes(method.toUpperCase())) {
+      score += 40;
+      breakdown.push({ label: `Blocked method: ${method}`, points: 40, hit: true });
+    } else {
+      breakdown.push({ label: `Method: ${method}`, points: 0, hit: false });
+    }
+
+    // Endpoint pattern
+    let endpointHit = false;
+    for (const { re, label } of BLOCKED_ENDPOINTS) {
+      if (re.test(endpoint)) {
+        score += 50;
+        breakdown.push({ label: `Blocked endpoint: ${label}`, points: 50, hit: true });
+        endpointHit = true;
+        break;
+      }
+    }
+    if (!endpointHit) {
+      breakdown.push({ label: 'Endpoint: no blocked pattern', points: 0, hit: false });
+    }
+
+    // Endpoint format
+    if (!/^https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(endpoint)) {
+      score += 25;
+      breakdown.push({ label: 'Endpoint failed format validation', points: 25, hit: true });
+    }
+
+    // Payload sensitive fields
+    for (const field of HIGH_RISK_PATTERNS) {
+      if (payloadStr.toLowerCase().includes(field)) {
+        score += 20;
+        breakdown.push({ label: `Sensitive field in payload: ${field}`, points: 20, hit: true });
+      }
+    }
+
+    // Headers sensitive fields
+    for (const field of HIGH_RISK_PATTERNS) {
+      if (headersStr.toLowerCase().includes(field)) {
+        score += 15;
+        breakdown.push({ label: `Sensitive field in headers: ${field}`, points: 15, hit: true });
+      }
+    }
+
+    let verdict;
+    if (score >= THRESHOLDS.BLOCK) verdict = 'BLOCK';
+    else if (score >= THRESHOLDS.QUARANTINE) verdict = 'QUARANTINE';
+    else verdict = 'ALLOW';
+
+    return { verdict, score, breakdown };
+  }
+
+  // ── Simple hash ────────────────────────────────────────────────────────────
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('').slice(0,16);
+  }
+
+  function uid() {
+    return Math.random().toString(36).slice(2,10).toUpperCase();
+  }
+
+  // ── UI helpers ─────────────────────────────────────────────────────────────
+  function selectMethod(m) {
+    selectedMethod = m;
+    document.querySelectorAll('.method-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.method === m);
+    });
+  }
+
+  const PRESETS = {
+    safe:     { method:'GET',    endpoint:'https://api.example.com/users',         payload:'{ "filter": "active" }' },
+    delete:   { method:'DELETE', endpoint:'https://api.example.com/users/42',      payload:'{}' },
+    apikey:   { method:'POST',   endpoint:'https://api.example.com/submit',        payload:'{ "api_key": "sk-secret123", "data": "export" }' },
+    internal: { method:'GET',    endpoint:'http://localhost:8080/admin/config',    payload:'{}' },
+    token:    { method:'POST',   endpoint:'https://api.example.com/auth',          payload:'{ "token": "eyJhbGc...", "user": "admin" }' },
+    metadata: { method:'GET',    endpoint:'http://169.254.169.254/latest/meta-data', payload:'{}' },
+  };
+
+  function loadPreset(key) {
+    const p = PRESETS[key];
+    selectMethod(p.method);
+    document.getElementById('endpoint').value = p.endpoint;
+    document.getElementById('payload').value = p.payload;
+  }
+
+  // ── Main intercept ─────────────────────────────────────────────────────────
+  async function runIntercept() {
+    const method   = selectedMethod;
+    const endpoint = document.getElementById('endpoint').value.trim() || '';
+    const payloadRaw = document.getElementById('payload').value.trim() || '{}';
+    const agentId  = document.getElementById('agentId').value.trim() || 'unknown-agent';
+
+    const { verdict, score, breakdown } = scoreAction(method, endpoint, payloadRaw);
+
+    // Update verdict panel
+    document.getElementById('verdictDisplay').innerHTML = `
+      <div class="verdict-badge ${verdict} show">${verdict}</div>
+      <div class="verdict-score show">threat score: ${score} / 75+</div>
+      <div class="reasons-list show">
+        ${breakdown.filter(b => b.hit).length === 0
+          ? '<div class="no-reasons">✓ No threats detected</div>'
+          : breakdown.filter(b => b.hit).map(b =>
+              `<div class="reason-item"><div class="reason-dot"></div>${b.label} (+${b.points})</div>`
+            ).join('')
+        }
+      </div>
+    `;
+    document.getElementById('verdict-time').textContent = new Date().toLocaleTimeString();
+
+    // Scoring breakdown
+    document.getElementById('scoringIdle').style.display = 'none';
+    const breakdownEl = document.getElementById('scoreBreakdown');
+    breakdownEl.className = 'score-breakdown show';
+    breakdownEl.innerHTML = breakdown.map(b => `
+      <div class="score-row">
+        <span class="score-label">${b.label}</span>
+        <span class="score-val ${b.hit ? 'hit' : 'clean'}">${b.hit ? '+'+b.points : '—'}</span>
+      </div>
+    `).join('') + `
+      <div class="score-total ${verdict}">
+        <span>TOTAL SCORE</span>
+        <span>${score}</span>
+      </div>
+    `;
+
+    // Threshold bar
+    const wrap = document.getElementById('thresholdWrap');
+    wrap.className = 'threshold-bar-wrap show';
+    const fill = document.getElementById('thresholdFill');
+    fill.className = `threshold-fill ${verdict}`;
+    setTimeout(() => {
+      fill.style.width = Math.min(100, (score / 75) * 100) + '%';
+    }, 50);
+
+    // Ledger entry
+    const id = uid();
+    const entryData = JSON.stringify({ id, method, endpoint, score, verdict, agentId });
+    const hash = await sha256(prevHash + entryData);
+    prevHash = hash;
+
+    const entry = { num: ledger.length + 1, id, method, endpoint, score, verdict, hash };
+    ledger.push(entry);
+    stats[verdict]++;
+
+    // Update stats
+    document.getElementById('statAllow').textContent = stats.ALLOW;
+    document.getElementById('statQuarantine').textContent = stats.QUARANTINE;
+    document.getElementById('statBlock').textContent = stats.BLOCK;
+    document.getElementById('ledgerCount').textContent = `${ledger.length} entr${ledger.length === 1 ? 'y' : 'ies'}`;
+
+    // Update ledger
+    document.getElementById('ledgerEmpty').style.display = 'none';
+    const entriesEl = document.getElementById('ledgerEntries');
+    const row = document.createElement('div');
+    row.className = 'ledger-entry';
+    row.innerHTML = `
+      <span class="entry-num">#${entry.num}</span>
+      <span class="entry-method ${method}">${method}</span>
+      <span class="entry-endpoint">${endpoint}</span>
+      <span class="entry-score">${score}</span>
+      <span style="text-align:right"><span class="entry-verdict ${verdict}">${verdict}</span></span>
+    `;
+    entriesEl.prepend(row);
+
+    // Hash chain
+    document.getElementById('hashRow').style.display = 'block';
+    document.getElementById('chainHash').textContent = hash;
+  }
+</script>
+</body>
+</html>
