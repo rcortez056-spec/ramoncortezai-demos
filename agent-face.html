@@ -35,16 +35,17 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
   transition:all .2s;
 }
 .back-btn:hover{color:#00d4ff;border-color:rgba(0,212,255,0.4);}
-.top-name{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;color:rgba(0,212,255,0.3);text-transform:uppercase;}
-.top-tag{font-size:10px;letter-spacing:.1em;color:rgba(0,212,255,0.25);}
+.top-name{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;color:#00ff88;text-transform:uppercase;text-decoration:none;transition:color .2s;}
+.top-name:hover{color:#00ffaa;}
+.top-tag{font-size:10px;letter-spacing:.1em;color:rgba(0,212,255,0.6);}
 
 .scene{display:flex;flex-direction:column;align-items:center;gap:1rem;position:relative;z-index:1;margin-top:60px;}
 .face-wrap{width:min(340px,88vw);position:relative}
 .face-wrap svg{width:100%;height:auto;overflow:visible}
 .hud{width:100%;max-width:min(340px,88vw);display:flex;flex-direction:column;align-items:center;gap:.4rem}
-.status-row{width:100%;display:flex;justify-content:space-between;padding:.35rem .75rem;background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.12);border-radius:6px;font-size:.62rem;letter-spacing:.1em;color:rgba(0,212,255,.4)}
-.status-mid{color:#00d4ff;transition:color .3s}
-.state-text{font-size:.72rem;letter-spacing:.1em;color:#00d4ff;transition:color .3s;min-height:1.3em}
+.status-row{width:100%;display:flex;justify-content:space-between;padding:.35rem .75rem;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.2);border-radius:6px;font-size:.62rem;letter-spacing:.1em;color:rgba(0,212,255,.75)}
+.status-mid{color:#00e8ff;font-weight:700;transition:color .3s}
+.state-text{font-size:.72rem;letter-spacing:.1em;color:#00e8ff;font-weight:600;transition:color .3s;min-height:1.3em}
 .face-wrap.alert~.hud .status-mid,.face-wrap.alert~.hud .state-text{color:#ff3344}
 .face-wrap.thinking~.hud .status-mid,.face-wrap.thinking~.hud .state-text{color:#aa66ff}
 .controls{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;max-width:min(340px,88vw)}
@@ -54,7 +55,9 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .btn.a:hover,.btn.a.active{border-color:#ff3344;color:#ff3344;background:rgba(255,51,68,.08)}
 .btn.t:hover,.btn.t.active{border-color:#aa66ff;color:#aa66ff;background:rgba(170,100,255,.08)}
 
-.caption{margin-top:.5rem;font-family:'Space Grotesk',sans-serif;font-size:11px;color:rgba(0,212,255,0.2);letter-spacing:.08em;text-align:center;}
+.caption{margin-top:.5rem;font-family:'Space Grotesk',sans-serif;font-size:11px;color:rgba(0,212,255,0.65);letter-spacing:.08em;text-align:center;}
+.caption a{color:#00ff88;text-decoration:none;transition:color .2s;}
+.caption a:hover{color:#00ffaa;}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -62,7 +65,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 <div class="top-bar">
   <div class="top-bar-left">
     <a class="back-btn" href="/">← DEMOS</a>
-    <span class="top-name">Ramon Cortez</span>
+    <a class="top-name" href="https://linkedin.com/in/ramon-cortez-a227a2112" target="_blank">Ramon Cortez</a>
   </div>
   <span class="top-tag">UNIT-01 · AGENT FACE</span>
 </div>
@@ -327,7 +330,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
     <button class="btn a"      id="btnAlert"    onclick="setState('alert')">ALERT</button>
     <button class="btn"        id="btnBlink"    onclick="forceBlink()">BLINK</button>
   </div>
-  <div class="caption">Move your cursor over the face · Pure SVG · Zero frameworks</div>
+  <div class="caption">Move your cursor over the face · Pure SVG · Zero frameworks · <a href="/" >← All Demos</a></div>
 </div>
 
 <script>
