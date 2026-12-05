@@ -142,7 +142,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
     <ellipse cx="200" cy="225" rx="158" ry="195" fill="url(#rightShadow)"/>
     <ellipse cx="200" cy="225" rx="158" ry="195" fill="url(#topLight)"/>
 
-    <g opacity="0.13" stroke="rgba(0,212,255,1)" stroke-width="0.6" fill="none">
+    <g opacity="0.28" stroke="rgba(0,212,255,1)" stroke-width="0.8" fill="none">
       <path d="M 95 155 Q 200 148 305 155"/>
       <path d="M 68 180 Q 200 171 332 180"/>
       <path d="M 60 210 Q 200 200 340 210"/>
@@ -232,9 +232,9 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 
     <g id="noseG">
       <path d="M 188 215 Q 185 255 180 278 Q 177 290 182 298 Q 190 308 200 309 Q 210 308 218 298 Q 223 290 220 278 Q 215 255 212 215" fill="rgba(0,0,0,0)" stroke="rgba(0,212,255,0.09)" stroke-width="1"/>
-      <path d="M 183 296 Q 200 304 217 296" fill="none" stroke="rgba(0,212,255,0.18)" stroke-width="1.5" stroke-linecap="round"/>
-      <ellipse cx="184" cy="302" rx="11" ry="7" fill="#040c14" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
-      <ellipse cx="216" cy="302" rx="11" ry="7" fill="#040c14" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+      <path d="M 183 296 Q 200 304 217 296" fill="none" stroke="rgba(0,212,255,0.45)" stroke-width="1.8" stroke-linecap="round"/>
+      <ellipse cx="184" cy="302" rx="11" ry="7" fill="#040c14" stroke="rgba(0,212,255,0.45)" stroke-width="1.3"/>
+      <ellipse cx="216" cy="302" rx="11" ry="7" fill="#040c14" stroke="rgba(0,212,255,0.45)" stroke-width="1.3"/>
       <ellipse cx="200" cy="296" rx="6" ry="3.5" fill="rgba(0,180,255,0.1)"/>
     </g>
 
@@ -247,46 +247,60 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
       <ellipse id="mGlow" cx="200" cy="344" rx="30" ry="5" fill="rgba(0,180,255,0)" opacity="0"/>
     </g>
 
-    <ellipse cx="200" cy="390" rx="30" ry="10" fill="rgba(0,180,255,0.04)"/>
-    <path d="M 183 400 Q 200 408 217 400" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>
+    <ellipse cx="200" cy="390" rx="30" ry="10" fill="rgba(0,180,255,0.1)"/>
+    <path d="M 183 400 Q 200 408 217 400" fill="none" stroke="rgba(0,212,255,0.35)" stroke-width="1.5"/>
 
     <g id="ctL">
-      <path d="M 48 220 h 28 v -14 h 10 v -6 h 8" fill="none" stroke="url(#cktG)" stroke-width="1" stroke-dasharray="60" stroke-dashoffset="60">
+      <path d="M 42 190 h 16 v -16 h 10 v -10 h 10 v -8 h 8" fill="none" stroke="url(#cktG)" stroke-width="2" stroke-dasharray="80" stroke-dashoffset="80">
+        <animate attributeName="stroke-dashoffset" from="80" to="-80" dur="2.4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M 48 220 h 28 v -14 h 10 v -6 h 8" fill="none" stroke="url(#cktG)" stroke-width="1.5" stroke-dasharray="60" stroke-dashoffset="60">
         <animate attributeName="stroke-dashoffset" from="60" to="-60" dur="3.2s" repeatCount="indefinite"/>
       </path>
-      <circle cx="48" cy="220" r="3" fill="rgba(0,212,255,0.6)">
+      <circle cx="48" cy="220" r="4" fill="rgba(0,212,255,0.9)">
         <animate attributeName="opacity" values="1;0.2;1" dur="2.4s" repeatCount="indefinite"/>
       </circle>
-      <path d="M 48 240 h 22 v 10 h 14" fill="none" stroke="url(#cktG)" stroke-width="0.8" stroke-dasharray="50" stroke-dashoffset="50">
+      <path d="M 48 240 h 22 v 10 h 14" fill="none" stroke="url(#cktG)" stroke-width="1.3" stroke-dasharray="50" stroke-dashoffset="50">
         <animate attributeName="stroke-dashoffset" from="50" to="-50" dur="4s" begin="1s" repeatCount="indefinite"/>
       </path>
+      <circle cx="48" cy="240" r="3" fill="rgba(0,212,255,0.7)">
+        <animate attributeName="opacity" values="0.3;1;0.3" dur="3s" begin="0.8s" repeatCount="indefinite"/>
+      </circle>
     </g>
     <g id="ctR">
-      <path d="M 352 220 h -28 v -14 h -10 v -6 h -8" fill="none" stroke="url(#cktG2)" stroke-width="1" stroke-dasharray="60" stroke-dashoffset="60">
+      <path d="M 358 190 h -16 v -16 h -10 v -10 h -10 v -8 h -8" fill="none" stroke="url(#cktG2)" stroke-width="2" stroke-dasharray="80" stroke-dashoffset="80">
+        <animate attributeName="stroke-dashoffset" from="80" to="-80" dur="2.4s" begin="0.5s" repeatCount="indefinite"/>
+      </path>
+      <path d="M 352 220 h -28 v -14 h -10 v -6 h -8" fill="none" stroke="url(#cktG2)" stroke-width="1.5" stroke-dasharray="60" stroke-dashoffset="60">
         <animate attributeName="stroke-dashoffset" from="60" to="-60" dur="2.8s" begin="0.5s" repeatCount="indefinite"/>
       </path>
-      <circle cx="352" cy="220" r="3" fill="rgba(0,212,255,0.6)">
+      <circle cx="352" cy="220" r="4" fill="rgba(0,212,255,0.9)">
         <animate attributeName="opacity" values="0.2;1;0.2" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
       </circle>
-      <path d="M 352 240 h -22 v 10 h -14" fill="none" stroke="url(#cktG2)" stroke-width="0.8" stroke-dasharray="50" stroke-dashoffset="50">
+      <path d="M 352 240 h -22 v 10 h -14" fill="none" stroke="url(#cktG2)" stroke-width="1.3" stroke-dasharray="50" stroke-dashoffset="50">
         <animate attributeName="stroke-dashoffset" from="50" to="-50" dur="3.6s" begin="0.3s" repeatCount="indefinite"/>
       </path>
+      <circle cx="352" cy="240" r="3" fill="rgba(0,212,255,0.7)">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2.8s" begin="1.5s" repeatCount="indefinite"/>
+      </circle>
     </g>
 
-    <rect x="183" y="78" width="34" height="22" rx="3" fill="rgba(0,20,35,0.8)" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
-    <line x1="186" y1="84" x2="186" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
-    <line x1="193" y1="84" x2="193" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
-    <line x1="200" y1="84" x2="200" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
-    <line x1="207" y1="84" x2="207" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
-    <line x1="214" y1="84" x2="214" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
-    <line x1="183" y1="86" x2="176" y2="86" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
-    <line x1="183" y1="90" x2="176" y2="90" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
-    <line x1="183" y1="94" x2="176" y2="94" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
-    <line x1="217" y1="86" x2="224" y2="86" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
-    <line x1="217" y1="90" x2="224" y2="90" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
-    <line x1="217" y1="94" x2="224" y2="94" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
-    <circle cx="210" cy="97" r="1.5" fill="rgba(0,212,255,0.5)">
-      <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite"/>
+    <!-- forehead circuit chip — GREEN -->
+    <rect x="183" y="78" width="34" height="22" rx="3" fill="rgba(0,25,8,0.95)" stroke="#00ff66" stroke-width="1.5" filter="url(#softBlur)" opacity="0.4"/>
+    <rect x="183" y="78" width="34" height="22" rx="3" fill="rgba(0,25,8,0.95)" stroke="#00ff66" stroke-width="1.5"/>
+    <line x1="186" y1="84" x2="186" y2="96" stroke="#00cc55" stroke-width="1"/>
+    <line x1="193" y1="84" x2="193" y2="96" stroke="#00cc55" stroke-width="1"/>
+    <line x1="200" y1="84" x2="200" y2="96" stroke="#00ff66" stroke-width="1.2"/>
+    <line x1="207" y1="84" x2="207" y2="96" stroke="#00cc55" stroke-width="1"/>
+    <line x1="214" y1="84" x2="214" y2="96" stroke="#00cc55" stroke-width="1"/>
+    <line x1="183" y1="86" x2="173" y2="86" stroke="#00ff66" stroke-width="1"/>
+    <line x1="183" y1="90" x2="173" y2="90" stroke="#00cc55" stroke-width="0.9"/>
+    <line x1="183" y1="94" x2="173" y2="94" stroke="#00ff66" stroke-width="1"/>
+    <line x1="217" y1="86" x2="227" y2="86" stroke="#00ff66" stroke-width="1"/>
+    <line x1="217" y1="90" x2="227" y2="90" stroke="#00cc55" stroke-width="0.9"/>
+    <line x1="217" y1="94" x2="227" y2="94" stroke="#00ff66" stroke-width="1"/>
+    <circle cx="210" cy="97" r="2.5" fill="#00ff66">
+      <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/>
     </circle>
 
     <ellipse cx="200" cy="225" rx="158" ry="195" fill="none" stroke="rgba(0,212,255,0.08)" stroke-width="1.5"/>
