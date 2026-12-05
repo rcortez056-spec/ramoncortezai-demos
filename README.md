@@ -2,6 +2,8 @@
 
 Live browser demos showcasing autonomous AI agents for cybersecurity operations. Built with vanilla HTML/CSS/JS — no frameworks, no backends, no dependencies. Open any file directly in a browser.
 
+**Live:** [ramoncortezai-demos.vercel.app](https://ramoncortezai-demos.vercel.app)
+
 ---
 
 ## Demos
@@ -39,27 +41,87 @@ Three AI systems unified into one live command center. Real-time threat feed, li
 
 ---
 
+### 🔗 GitBridge AI — Natural Language GitHub Interface
+**`gitbridge-demo.html`**
+
+Talk to your repo like it's a teammate. Ask in plain English — the agent parses intent, routes the query, and shows the action log live.
+
+**What it shows:**
+- Natural language query interface for GitHub repos
+- Intent parsing and routing (commits, diffs, branches, issues)
+- Live action log showing agent reasoning steps
+- Simulated mode (no token required for demo)
+
+**Design:** Dark terminal aesthetic with green accent.
+
+---
+
+### 👁 UNIT-01 — Agent Face
+**`agent-face.html`**
+
+An interactive wireframe mesh AI face with cursor-tracking pupils, animated circuit traces, and a state machine. Pure SVG — zero frameworks, zero canvas.
+
+**What it shows:**
+- Cursor-tracking pupils in real time
+- Animated circuit trace patterns
+- State machine: **IDLE / THINKING / ALERT**
+- Zero-dependency SVG rendering
+
+**Design:** Minimal dark field, electric blue mesh — built to feel alive.
+
+---
+
+### 🔒 Airlock — Egress & API Action Firewall
+**`airlock-demo.html`**
+
+Intercepts every outbound agent API call before it fires — scoring it against a threat rules engine. Every verdict is logged to a tamper-evident immutable ledger.
+
+**What it shows:**
+- Real-time interception of outbound API calls
+- Threat scoring rules engine: **BLOCK / QUARANTINE / ALLOW**
+- SHA-256 hash-chained immutable verdict ledger
+- Live call feed with risk scores and action log
+
+**Design:** Dark background, red/orange accent — urgency and control.
+
+---
+
+### 📋 Public Ledger Verifier — Transparency Portal
+**`public-ledger.html`**
+
+External-facing audit interface. Clients, compliance reviewers, and grant auditors can verify any claim hash against the tamper-evident SHA-256 hash-chained immutable ledger in real time.
+
+**What it shows:**
+- Paste any claim hash → instant chain verification with full record
+- Live audit ledger with rolling entries (BLOCK / ALLOW / QUARANTINE)
+- Chain integrity banner — confirms no tampering detected
+- Stats: total entries, blocked, allowed, quarantined, integrity %
+- Click any hash in the table to auto-load it into the verify input
+
+**Design:** Lime (#b8ff00) accent on deep black — trust, transparency, and precision.
+
+---
+
 ## How to Run
 
 Just open the HTML files. No build step, no server, no install.
 
 ```bash
-# Open in your default browser
-open avengers-soc.html
-open ars-demo.html
+open index.html
 ```
 
-Or drag either file into any browser window.
+Or visit the live suite at [ramoncortezai-demos.vercel.app](https://ramoncortezai-demos.vercel.app).
 
 ---
 
 ## Tech Stack
 
 - Vanilla HTML5 / CSS3 / JavaScript (ES6+)
-- Google Fonts (Space Grotesk, Inter, JetBrains Mono)
+- Google Fonts (Space Grotesk, JetBrains Mono)
 - Zero external dependencies beyond fonts
 - Canvas API for the SOC threat chart
 - CSS custom properties for theming
+- SHA-256 hash-chain simulation for audit ledgers
 
 ---
 
