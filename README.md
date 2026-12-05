@@ -127,6 +127,12 @@ Or visit the live suite at [ramoncortezai-demos.vercel.app](https://ramoncorteza
 
 ## About
 
-Built by Ramon Cortez — systems architect building autonomous AI infrastructure for cybersecurity and digital security operations.
+**Ramon Cortez — AI Architect**
+
+I build structured, scalable AI systems for real-world operations. My focus is autonomous agent infrastructure — multi-agent pipelines, state management, threat reasoning, and tamper-evident audit systems — deployed as production-ready demos and client-facing tools.
+
+Based in San Diego. 60+ agents built on Relevance AI. 22+ live demos. Certifications across Microsoft, Google, IBM, and NVIDIA.
+
+Everything in this suite runs entirely in the browser — no backend, no server, no install. The goal is to show what autonomous AI infrastructure looks like in practice, not in theory.
 
 Connect: [linkedin.com/in/ramon-cortez-a227a2112](https://linkedin.com/in/ramon-cortez-a227a2112)
