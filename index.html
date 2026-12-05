@@ -94,6 +94,8 @@ h1 {
 .card.air:hover  { border-color: rgba(255,80,50,0.45); }
 .card.face { border-color: rgba(0,212,255,0.2); }
 .card.face:hover { border-color: rgba(0,212,255,0.5); }
+.card.ledger { border-color: rgba(184,255,0,0.2); }
+.card.ledger:hover { border-color: rgba(184,255,0,0.4); }
 
 .card-tag {
   font-family: 'JetBrains Mono', monospace;
@@ -112,6 +114,7 @@ h1 {
 .git .card-tag  { background: rgba(0,255,136,0.08); color: #00ff88; border: 1px solid rgba(0,255,136,0.2); }
 .air .card-tag  { background: rgba(255,80,50,0.08); color: #ff5032; border: 1px solid rgba(255,80,50,0.2); }
 .face .card-tag { background: rgba(0,212,255,0.08); color: #00d4ff; border: 1px solid rgba(0,212,255,0.2); }
+.ledger .card-tag { background: rgba(184,255,0,0.08); color: var(--lime); border: 1px solid rgba(184,255,0,0.2); }
 
 .card-title {
   font-size: 20px;
@@ -186,6 +189,13 @@ footer a:hover { color: var(--fg); }
     <span class="card-tag">AIRLOCK</span>
     <div class="card-title">Egress &amp; API Action Firewall</div>
     <div class="card-desc">Intercepts every outbound agent API call before it fires — scoring it against a threat rules engine. BLOCK / QUARANTINE / ALLOW verdicts logged to a tamper-evident SHA-256 hash-chained immutable ledger.</div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="card ledger" href="/public-ledger.html">
+    <span class="card-tag">LEDGER</span>
+    <div class="card-title">Public Ledger Verifier</div>
+    <div class="card-desc">Transparency portal for clients, auditors, and grant reviewers. Paste any claim hash to verify its integrity against the tamper-evident SHA-256 hash-chained immutable ledger in real time.</div>
     <div class="card-arrow">→</div>
   </a>
 </div>

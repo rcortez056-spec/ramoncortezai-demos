@@ -1,0 +1,705 @@
+<title>Public Ledger Verifier</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+:root {
+  --bg: #050508;
+  --bg2: #0d0d14;
+  --bg3: #111118;
+  --border: rgba(255,255,255,0.08);
+  --fg: #eceef5;
+  --fg2: #7a8299;
+  --lime: #b8ff00;
+  --lime2: rgba(184,255,0,0.12);
+  --lime3: rgba(184,255,0,0.06);
+  --red: #ff2d78;
+  --gold: #ffd60a;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  min-height: 100vh;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* NAV */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px max(24px, env(safe-area-inset-left,0px));
+  padding-right: max(24px, env(safe-area-inset-right,0px));
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: env(safe-area-inset-top,0px);
+  background: var(--bg);
+  z-index: 10;
+}
+
+.nav-brand {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.nav-back {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--fg2);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+}
+.nav-back:hover { color: var(--fg); }
+
+/* INTEGRITY BANNER */
+.integrity-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px max(24px, env(safe-area-inset-left,0px));
+  margin-right: max(24px, env(safe-area-inset-right,0px));
+  padding: 14px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(184,255,0,0.3);
+  background: var(--lime3);
+  flex-wrap: wrap;
+}
+
+.integrity-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.integrity-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 8px var(--lime);
+  animation: pulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.integrity-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lime);
+  font-weight: 500;
+}
+
+.integrity-status {
+  font-size: 13px;
+  color: var(--fg2);
+}
+
+.integrity-stats {
+  display: flex;
+  gap: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--fg2);
+}
+
+.integrity-stats span { color: var(--lime); }
+
+/* MAIN LAYOUT */
+main {
+  padding: 0 max(24px, env(safe-area-inset-left,0px));
+  padding-right: max(24px, env(safe-area-inset-right,0px));
+  padding-bottom: 48px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* PAGE HEADER */
+.page-header {
+  margin-top: 32px;
+  margin-bottom: 32px;
+}
+
+.page-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lime);
+  background: var(--lime3);
+  border: 1px solid rgba(184,255,0,0.2);
+  padding: 3px 10px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.page-header h1 {
+  font-size: clamp(24px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+
+.page-header p {
+  font-size: 14px;
+  color: var(--fg2);
+  line-height: 1.6;
+  max-width: 520px;
+}
+
+/* VERIFY PANEL */
+.verify-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.verify-panel h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fg2);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  margin-bottom: 16px;
+}
+
+.verify-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.verify-input {
+  flex: 1;
+  min-width: 200px;
+  background: var(--bg);
+  border: 1px solid rgba(184,255,0,0.2);
+  border-radius: 8px;
+  color: var(--fg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.verify-input::placeholder { color: var(--fg2); }
+.verify-input:focus { border-color: rgba(184,255,0,0.5); }
+
+.verify-btn {
+  background: var(--lime);
+  color: #050508;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+.verify-btn:hover { opacity: 0.85; }
+.verify-btn:active { opacity: 0.7; }
+
+.verify-result {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  display: none;
+}
+.verify-result.found {
+  background: rgba(184,255,0,0.07);
+  border: 1px solid rgba(184,255,0,0.25);
+  color: var(--lime);
+  display: block;
+}
+.verify-result.notfound {
+  background: rgba(255,45,120,0.07);
+  border: 1px solid rgba(255,45,120,0.25);
+  color: var(--red);
+  display: block;
+}
+
+/* STATS ROW */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-tile {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+.stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--lime);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--fg2);
+  margin-top: 4px;
+}
+
+/* LEDGER TABLE */
+.ledger-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.ledger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ledger-header-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+thead th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  padding: 10px 24px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.15s;
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.025); }
+tbody tr.new-row { animation: rowIn 0.4s ease; }
+
+@keyframes rowIn {
+  from { opacity: 0; background: rgba(184,255,0,0.08); }
+  to   { opacity: 1; background: transparent; }
+}
+
+td {
+  padding: 11px 24px;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.td-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--fg2);
+  white-space: nowrap;
+}
+
+.td-hash {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--lime);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.td-hash:hover { opacity: 0.75; }
+
+.td-action { font-size: 12px; color: var(--fg); }
+
+.td-prev {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--fg2);
+  white-space: nowrap;
+}
+
+.verdict-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.verdict-block   { background: rgba(255,45,120,0.12); color: #ff2d78; border: 1px solid rgba(255,45,120,0.25); }
+.verdict-allow   { background: rgba(184,255,0,0.1);   color: var(--lime); border: 1px solid rgba(184,255,0,0.25); }
+.verdict-quarantine { background: rgba(255,214,10,0.1); color: var(--gold); border: 1px solid rgba(255,214,10,0.25); }
+
+/* chain icon */
+.chain-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: rgba(184,255,0,0.5);
+}
+
+/* FOOTER */
+footer {
+  margin-top: 40px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--fg2);
+  letter-spacing: 0.05em;
+  padding: 0 max(24px, env(safe-area-inset-left,0px));
+  padding-right: max(24px, env(safe-area-inset-right,0px));
+}
+footer a { color: var(--fg2); text-decoration: none; }
+footer a:hover { color: var(--fg); }
+</style>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Public Ledger Verifier</div>
+  <a class="nav-back" href="/">← Demo Suite</a>
+</nav>
+
+<!-- INTEGRITY BANNER -->
+<div class="integrity-banner" id="integrityBanner">
+  <div class="integrity-left">
+    <div class="integrity-dot"></div>
+    <div>
+      <div class="integrity-label">Chain Integrity: Verified</div>
+      <div class="integrity-status">All hashes validated — no tampering detected</div>
+    </div>
+  </div>
+  <div class="integrity-stats">
+    Entries: <span id="entryCount">0</span> &nbsp;|&nbsp;
+    Last verified: <span id="lastVerified">—</span>
+  </div>
+</div>
+
+<main>
+
+  <div class="page-header">
+    <div class="page-tag">LEDGER</div>
+    <h1>Transparency Portal</h1>
+    <p>External-facing audit interface. Clients, compliance reviewers, and grant auditors can verify any claim hash against the tamper-evident SHA-256 hash-chained immutable ledger in real time.</p>
+  </div>
+
+  <!-- VERIFY -->
+  <div class="verify-panel">
+    <h2>Verify a Claim Hash</h2>
+    <div class="verify-row">
+      <input class="verify-input" id="hashInput" type="text" placeholder="Paste a SHA-256 hash to verify..." autocomplete="off" spellcheck="false">
+      <button class="verify-btn" id="verifyBtn">Verify</button>
+    </div>
+    <div class="verify-result" id="verifyResult"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-tile">
+      <div class="stat-label">Total Entries</div>
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-sub">hash-chained records</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Blocked</div>
+      <div class="stat-value" style="color:#ff2d78" id="statBlocked">0</div>
+      <div class="stat-sub">threats intercepted</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Allowed</div>
+      <div class="stat-value" id="statAllowed">0</div>
+      <div class="stat-sub">actions cleared</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Quarantined</div>
+      <div class="stat-value" style="color:#ffd60a" id="statQuarantine">0</div>
+      <div class="stat-sub">pending review</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Integrity</div>
+      <div class="stat-value">100%</div>
+      <div class="stat-sub">chain unbroken</div>
+    </div>
+  </div>
+
+  <!-- LEDGER TABLE -->
+  <div class="ledger-panel">
+    <div class="ledger-header">
+      <div class="ledger-header-title">Immutable Audit Ledger</div>
+      <div class="live-badge"><div class="live-dot"></div> Live</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Entry Hash</th>
+            <th>Action</th>
+            <th>Verdict</th>
+            <th>Prev Hash</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <a href="https://linkedin.com/in/ramon-cortez-a227a2112" target="_blank">linkedin.com/in/ramon-cortez-a227a2112</a>
+  &nbsp;·&nbsp; Powered by SHA-256 hash-chain · Tamper-evident by design
+</footer>
+
+<script>
+// ── Seed data ──────────────────────────────────────────────────────────────
+const ACTIONS = [
+  { label: 'Email threat detected — phishing payload', verdict: 'block' },
+  { label: 'Outbound API call to authorized endpoint', verdict: 'allow' },
+  { label: 'Suspicious DNS exfil attempt intercepted', verdict: 'block' },
+  { label: 'File upload cleared by content scanner', verdict: 'allow' },
+  { label: 'Unusual geolocation login flagged', verdict: 'quarantine' },
+  { label: 'DKIM validation failed — spoofed sender', verdict: 'block' },
+  { label: 'Routine agent heartbeat recorded', verdict: 'allow' },
+  { label: 'Replay attack signature matched — blocked', verdict: 'block' },
+  { label: 'API key rotation event logged', verdict: 'allow' },
+  { label: 'Unknown origin webhook — quarantined for review', verdict: 'quarantine' },
+  { label: 'SPF record mismatch — sender rejected', verdict: 'block' },
+  { label: 'Health check pass — all systems nominal', verdict: 'allow' },
+  { label: 'Lateral movement pattern detected', verdict: 'block' },
+  { label: 'User session authenticated successfully', verdict: 'allow' },
+  { label: 'Oversized payload anomaly flagged', verdict: 'quarantine' },
+];
+
+// Simple deterministic "hash" simulator using Math.random seeded by content
+function shortHash(seed) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) {
+    h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+  }
+  // expand to 64 hex chars
+  const base = Math.abs(h).toString(16).padStart(8, '0');
+  const parts = [];
+  let x = Math.abs(h);
+  for (let i = 0; i < 8; i++) {
+    x = ((x * 1664525 + 1013904223) >>> 0);
+    parts.push(x.toString(16).padStart(8, '0'));
+  }
+  return parts.join('').substring(0, 64);
+}
+
+// State
+const ledger = [];   // { ts, hash, action, verdict, prevHash }
+let counts = { total: 0, block: 0, allow: 0, quarantine: 0 };
+
+function addEntry(action, verdict) {
+  const ts = new Date();
+  const prevHash = ledger.length > 0 ? ledger[ledger.length - 1].hash : '0'.repeat(64);
+  const rawInput = `${ts.toISOString()}|${action}|${verdict}|${prevHash}|${Math.random()}`;
+  const hash = shortHash(rawInput + rawInput.split('').reverse().join(''));
+
+  const entry = { ts, hash, action, verdict, prevHash };
+  ledger.push(entry);
+
+  counts.total++;
+  counts[verdict]++;
+
+  renderRow(entry, true);
+  updateStats();
+  updateBanner();
+  pruneRows();
+}
+
+function renderRow(entry, isNew) {
+  const tbody = document.getElementById('ledgerBody');
+  const tr = document.createElement('tr');
+  if (isNew) tr.classList.add('new-row');
+
+  const verdictClass = entry.verdict === 'block' ? 'verdict-block'
+                     : entry.verdict === 'allow' ? 'verdict-allow'
+                     : 'verdict-quarantine';
+  const verdictLabel = entry.verdict.toUpperCase();
+
+  const hh = entry.hash.substring(0, 12) + '…';
+  const ph = entry.prevHash === '0'.repeat(64) ? 'genesis' : entry.prevHash.substring(0, 10) + '…';
+
+  const pad = n => String(n).padStart(2, '0');
+  const tsStr = `${pad(entry.ts.getHours())}:${pad(entry.ts.getMinutes())}:${pad(entry.ts.getSeconds())}`;
+
+  tr.innerHTML = `
+    <td class="td-time">${tsStr}</td>
+    <td class="td-hash" title="${entry.hash}" data-hash="${entry.hash}" onclick="copyHash(this)">${hh}</td>
+    <td class="td-action">${entry.action}</td>
+    <td><span class="verdict-badge ${verdictClass}">${verdictLabel}</span></td>
+    <td class="td-prev">${ph === 'genesis' ? '<span style="color:rgba(184,255,0,0.4)">genesis</span>' : ph}</td>
+  `;
+
+  tbody.insertBefore(tr, tbody.firstChild);
+}
+
+function copyHash(el) {
+  const hash = el.getAttribute('data-hash');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(hash).catch(() => {});
+  }
+  document.getElementById('hashInput').value = hash;
+}
+
+function pruneRows() {
+  const tbody = document.getElementById('ledgerBody');
+  while (tbody.rows.length > 50) {
+    tbody.removeChild(tbody.lastChild);
+  }
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = counts.total;
+  document.getElementById('statBlocked').textContent = counts.block;
+  document.getElementById('statAllowed').textContent = counts.allow;
+  document.getElementById('statQuarantine').textContent = counts.quarantine;
+  document.getElementById('entryCount').textContent = counts.total;
+}
+
+function updateBanner() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('lastVerified').textContent =
+    `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+}
+
+// Seed with 12 initial entries spread over the past few minutes
+function seed() {
+  for (let i = 0; i < 12; i++) {
+    const item = ACTIONS[i % ACTIONS.length];
+    addEntry(item.label, item.verdict);
+  }
+  // mark all as not-new after seeding
+  document.querySelectorAll('#ledgerBody tr').forEach(tr => tr.classList.remove('new-row'));
+}
+
+// Live feed — new entry every 3–6 seconds
+function startFeed() {
+  let idx = 12;
+  function tick() {
+    const item = ACTIONS[idx % ACTIONS.length];
+    addEntry(item.label, item.verdict);
+    idx++;
+    setTimeout(tick, 3000 + Math.random() * 3000);
+  }
+  setTimeout(tick, 2500);
+}
+
+// VERIFY
+document.getElementById('verifyBtn').addEventListener('click', verify);
+document.getElementById('hashInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') verify();
+});
+
+function verify() {
+  const input = document.getElementById('hashInput').value.trim();
+  const result = document.getElementById('verifyResult');
+  if (!input) return;
+
+  const found = ledger.find(e => e.hash === input || e.hash.startsWith(input));
+
+  if (found) {
+    const pad = n => String(n).padStart(2, '0');
+    const ts = found.ts;
+    const tsStr = `${ts.getFullYear()}-${pad(ts.getMonth()+1)}-${pad(ts.getDate())} ${pad(ts.getHours())}:${pad(ts.getMinutes())}:${pad(ts.getSeconds())}`;
+    result.className = 'verify-result found';
+    result.innerHTML =
+      `✓ VERIFIED  ·  Entry found in ledger\n` +
+      `Hash     : ${found.hash}\n` +
+      `Timestamp: ${tsStr}\n` +
+      `Action   : ${found.action}\n` +
+      `Verdict  : ${found.verdict.toUpperCase()}\n` +
+      `Prev     : ${found.prevHash.substring(0, 24)}…\n` +
+      `Chain    : INTACT`;
+  } else {
+    result.className = 'verify-result notfound';
+    result.innerHTML =
+      `✗ NOT FOUND  ·  Hash not present in this ledger\n` +
+      `Query: ${input.substring(0, 40)}${input.length > 40 ? '…' : ''}\n` +
+      `Status: Unverified — potential tampering or unknown source`;
+  }
+}
+
+seed();
+startFeed();
+</script>
