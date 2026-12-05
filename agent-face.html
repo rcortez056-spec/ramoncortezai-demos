@@ -1,0 +1,350 @@
+<title>Agent Face — UNIT-01</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Share+Tech+Mono&display=swap">
+<style>
+:root { --bg:#020508; --glow:#00d4ff; color-scheme:dark; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding-block:40px;
+  padding-left:max(20px,env(safe-area-inset-left,0px));
+  padding-right:max(20px,env(safe-area-inset-right,0px));
+  overflow:hidden;
+  font-family:'Share Tech Mono',monospace;
+}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.05) 2px,rgba(0,0,0,0.05) 4px);pointer-events:none;z-index:200}
+
+.top-bar {
+  position:fixed;top:0;left:0;right:0;
+  padding:14px max(20px,env(safe-area-inset-left,0px));
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(2,5,8,0.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(0,212,255,0.08);
+  z-index:100;
+}
+.top-bar-left { display:flex; align-items:center; gap:12px; }
+.back-btn {
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:.1em;
+  color:rgba(0,212,255,0.4);
+  text-decoration:none;
+  border:1px solid rgba(0,212,255,0.12);
+  padding:5px 12px;border-radius:4px;
+  transition:all .2s;
+}
+.back-btn:hover{color:#00d4ff;border-color:rgba(0,212,255,0.4);}
+.top-name{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;color:rgba(0,212,255,0.3);text-transform:uppercase;}
+.top-tag{font-size:10px;letter-spacing:.1em;color:rgba(0,212,255,0.25);}
+
+.scene{display:flex;flex-direction:column;align-items:center;gap:1rem;position:relative;z-index:1;margin-top:60px;}
+.face-wrap{width:min(340px,88vw);position:relative}
+.face-wrap svg{width:100%;height:auto;overflow:visible}
+.hud{width:100%;max-width:min(340px,88vw);display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.status-row{width:100%;display:flex;justify-content:space-between;padding:.35rem .75rem;background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.12);border-radius:6px;font-size:.62rem;letter-spacing:.1em;color:rgba(0,212,255,.4)}
+.status-mid{color:#00d4ff;transition:color .3s}
+.state-text{font-size:.72rem;letter-spacing:.1em;color:#00d4ff;transition:color .3s;min-height:1.3em}
+.face-wrap.alert~.hud .status-mid,.face-wrap.alert~.hud .state-text{color:#ff3344}
+.face-wrap.thinking~.hud .status-mid,.face-wrap.thinking~.hud .state-text{color:#aa66ff}
+.controls{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;max-width:min(340px,88vw)}
+.btn{padding:.35rem .9rem;background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.14);border-radius:5px;color:rgba(0,212,255,.4);font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:.1em;cursor:pointer;transition:all .2s}
+.btn:hover{border-color:#00d4ff;color:#00d4ff}
+.btn.active{border-color:#00d4ff;color:#00d4ff;background:rgba(0,212,255,.08)}
+.btn.a:hover,.btn.a.active{border-color:#ff3344;color:#ff3344;background:rgba(255,51,68,.08)}
+.btn.t:hover,.btn.t.active{border-color:#aa66ff;color:#aa66ff;background:rgba(170,100,255,.08)}
+
+.caption{margin-top:.5rem;font-family:'Space Grotesk',sans-serif;font-size:11px;color:rgba(0,212,255,0.2);letter-spacing:.08em;text-align:center;}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="top-bar">
+  <div class="top-bar-left">
+    <a class="back-btn" href="/">← DEMOS</a>
+    <span class="top-name">Ramon Cortez</span>
+  </div>
+  <span class="top-tag">UNIT-01 · AGENT FACE</span>
+</div>
+
+<div class="scene">
+  <div class="face-wrap" id="faceWrap">
+  <svg id="faceSvg" viewBox="0 0 400 480" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="faceShade" cx="48%" cy="38%" r="62%">
+        <stop offset="0%"   stop-color="#1e3a52"/>
+        <stop offset="35%"  stop-color="#0f1f30"/>
+        <stop offset="75%"  stop-color="#071018"/>
+        <stop offset="100%" stop-color="#030810"/>
+      </radialGradient>
+      <radialGradient id="leftShadow" cx="10%" cy="50%" r="55%">
+        <stop offset="0%"   stop-color="rgba(0,0,0,0.6)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+      </radialGradient>
+      <radialGradient id="rightShadow" cx="90%" cy="50%" r="55%">
+        <stop offset="0%"   stop-color="rgba(0,0,0,0.5)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+      </radialGradient>
+      <radialGradient id="topLight" cx="50%" cy="10%" r="50%">
+        <stop offset="0%"   stop-color="rgba(0,180,255,0.18)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+      </radialGradient>
+      <radialGradient id="irisGL" cx="38%" cy="35%" r="62%">
+        <stop offset="0%"  stop-color="#b0f4ff"/>
+        <stop offset="30%" stop-color="#00d4ff"/>
+        <stop offset="65%" stop-color="#0066cc"/>
+        <stop offset="100%" stop-color="#001833"/>
+      </radialGradient>
+      <radialGradient id="irisGR" cx="38%" cy="35%" r="62%">
+        <stop offset="0%"  stop-color="#b0f4ff"/>
+        <stop offset="30%" stop-color="#00d4ff"/>
+        <stop offset="65%" stop-color="#0066cc"/>
+        <stop offset="100%" stop-color="#001833"/>
+      </radialGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="4" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="2.5"/>
+      </filter>
+      <clipPath id="cL"><ellipse cx="138" cy="193" rx="46" ry="29"/></clipPath>
+      <clipPath id="cR"><ellipse cx="262" cy="193" rx="46" ry="29"/></clipPath>
+      <clipPath id="lcL"><rect id="lrL" x="88" y="162" width="100" height="64"/></clipPath>
+      <clipPath id="lcR"><rect id="lrR" x="212" y="162" width="100" height="64"/></clipPath>
+      <linearGradient id="neckG" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#0a1520"/>
+        <stop offset="100%" stop-color="rgba(5,10,16,0)"/>
+      </linearGradient>
+      <linearGradient id="cktG" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0%" stop-color="rgba(0,212,255,0)"/>
+        <stop offset="50%" stop-color="rgba(0,212,255,0.6)"/>
+        <stop offset="100%" stop-color="rgba(0,212,255,0)"/>
+      </linearGradient>
+      <linearGradient id="cktG2" x1="1" x2="0" y1="0" y2="0">
+        <stop offset="0%" stop-color="rgba(0,212,255,0)"/>
+        <stop offset="50%" stop-color="rgba(0,212,255,0.6)"/>
+        <stop offset="100%" stop-color="rgba(0,212,255,0)"/>
+      </linearGradient>
+    </defs>
+
+    <ellipse cx="200" cy="240" rx="190" ry="230" fill="rgba(0,40,80,0.15)"/>
+    <rect x="156" y="420" width="88" height="60" rx="10" fill="url(#neckG)" stroke="rgba(0,212,255,0.08)" stroke-width="1"/>
+    <line x1="175" y1="423" x2="175" y2="475" stroke="rgba(0,212,255,0.12)" stroke-width="1"/>
+    <line x1="200" y1="423" x2="200" y2="475" stroke="rgba(0,212,255,0.08)" stroke-width="1"/>
+    <line x1="225" y1="423" x2="225" y2="475" stroke="rgba(0,212,255,0.12)" stroke-width="1"/>
+    <rect x="156" y="420" width="88" height="4" rx="2" fill="rgba(0,212,255,0.08)" stroke="rgba(0,212,255,0.2)" stroke-width="0.5"/>
+
+    <ellipse cx="200" cy="225" rx="158" ry="195" fill="url(#faceShade)"/>
+    <ellipse cx="200" cy="370" rx="90" ry="68" fill="#07101a"/>
+    <ellipse cx="200" cy="405" rx="52" ry="30" fill="#05090f"/>
+    <ellipse cx="200" cy="225" rx="158" ry="195" fill="url(#leftShadow)"/>
+    <ellipse cx="200" cy="225" rx="158" ry="195" fill="url(#rightShadow)"/>
+    <ellipse cx="200" cy="225" rx="158" ry="195" fill="url(#topLight)"/>
+
+    <g opacity="0.13" stroke="rgba(0,212,255,1)" stroke-width="0.6" fill="none">
+      <path d="M 95 155 Q 200 148 305 155"/>
+      <path d="M 68 180 Q 200 171 332 180"/>
+      <path d="M 60 210 Q 200 200 340 210"/>
+      <path d="M 58 240 Q 200 229 342 240"/>
+      <path d="M 62 270 Q 200 259 338 270"/>
+      <path d="M 70 300 Q 200 289 330 300"/>
+      <path d="M 85 328 Q 200 317 315 328"/>
+      <path d="M 108 352 Q 200 341 292 352"/>
+      <path d="M 134 372 Q 200 362 266 372"/>
+      <path d="M 155 390 Q 200 381 245 390"/>
+      <path d="M 170 406 Q 200 398 230 406"/>
+      <path d="M 200 60 Q 198 230 200 420"/>
+      <path d="M 170 65 Q 168 230 172 418"/>
+      <path d="M 230 65 Q 232 230 228 418"/>
+      <path d="M 140 78 Q 138 230 144 408"/>
+      <path d="M 260 78 Q 262 230 256 408"/>
+      <path d="M 112 102 Q 108 230 115 390"/>
+      <path d="M 288 102 Q 292 230 285 390"/>
+      <path d="M 88 134 Q 82 230 90 368"/>
+      <path d="M 312 134 Q 318 230 310 368"/>
+    </g>
+
+    <ellipse cx="200" cy="115" rx="55" ry="30" fill="rgba(0,180,255,0.07)" filter="url(#softBlur)"/>
+    <ellipse cx="108" cy="265" rx="34" ry="18" fill="rgba(0,180,255,0.06)" transform="rotate(-15,108,265)" filter="url(#softBlur)"/>
+    <ellipse cx="292" cy="265" rx="34" ry="18" fill="rgba(0,180,255,0.06)" transform="rotate(15,292,265)" filter="url(#softBlur)"/>
+    <rect x="195" y="215" width="10" height="80" rx="5" fill="rgba(0,180,255,0.08)" filter="url(#softBlur)"/>
+
+    <path id="browL" d="M 90 164 Q 138 148 182 158" fill="none" stroke="rgba(0,212,255,0.55)" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+    <path id="browR" d="M 218 158 Q 262 148 310 164" fill="none" stroke="rgba(0,212,255,0.55)" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+    <path d="M 92 170 Q 138 158 180 165" fill="none" stroke="rgba(0,212,255,0.12)" stroke-width="6" stroke-linecap="round" filter="url(#softBlur)"/>
+    <path d="M 220 165 Q 262 158 308 170" fill="none" stroke="rgba(0,212,255,0.12)" stroke-width="6" stroke-linecap="round" filter="url(#softBlur)"/>
+
+    <ellipse cx="138" cy="193" rx="52" ry="34" fill="rgba(0,60,100,0.6)" filter="url(#softBlur)"/>
+    <ellipse cx="262" cy="193" rx="52" ry="34" fill="rgba(0,60,100,0.6)" filter="url(#softBlur)"/>
+    <ellipse cx="138" cy="193" rx="46" ry="29" fill="rgba(0,20,40,0.9)" stroke="rgba(0,212,255,0.3)" stroke-width="1.5"/>
+    <ellipse cx="262" cy="193" rx="46" ry="29" fill="rgba(0,20,40,0.9)" stroke="rgba(0,212,255,0.3)" stroke-width="1.5"/>
+
+    <g id="eyeL">
+      <g clip-path="url(#cL)">
+        <circle id="iCL" cx="138" cy="193" r="24" fill="url(#irisGL)"/>
+        <circle cx="138" cy="193" r="24" fill="none" stroke="rgba(0,180,255,0.5)" stroke-width="1.5"/>
+        <circle cx="138" cy="193" r="18" fill="none" stroke="rgba(0,140,220,0.3)" stroke-width="1"/>
+        <circle cx="138" cy="193" r="12" fill="none" stroke="rgba(0,100,180,0.3)" stroke-width="0.8"/>
+        <g stroke="rgba(0,160,255,0.2)" stroke-width="0.5">
+          <line x1="138" y1="169" x2="138" y2="217"/>
+          <line x1="114" y1="193" x2="162" y2="193"/>
+          <line x1="121" y1="176" x2="155" y2="210"/>
+          <line x1="155" y1="176" x2="121" y2="210"/>
+        </g>
+        <circle id="pupL" cx="138" cy="193" r="9" fill="#000a14"/>
+        <circle cx="138" cy="193" r="9" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+        <circle id="glL" cx="133" cy="188" r="4" fill="rgba(255,255,255,0.75)"/>
+        <circle cx="143" cy="197" r="1.5" fill="rgba(255,255,255,0.3)"/>
+      </g>
+      <g clip-path="url(#lcL)">
+        <ellipse id="elidL" cx="138" cy="162" rx="50" ry="31" fill="#0a1a28"/>
+      </g>
+      <path d="M 90 193 Q 138 164 186 193" fill="none" stroke="rgba(0,212,255,0.6)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 90 193 Q 138 222 186 193" fill="none" stroke="rgba(0,212,255,0.2)" stroke-width="1.2" stroke-linecap="round"/>
+      <ellipse cx="138" cy="193" rx="48" ry="30" fill="none" stroke="rgba(0,212,255,0.15)" stroke-width="6" filter="url(#softBlur)"/>
+    </g>
+
+    <g id="eyeR">
+      <g clip-path="url(#cR)">
+        <circle id="iCR" cx="262" cy="193" r="24" fill="url(#irisGR)"/>
+        <circle cx="262" cy="193" r="24" fill="none" stroke="rgba(0,180,255,0.5)" stroke-width="1.5"/>
+        <circle cx="262" cy="193" r="18" fill="none" stroke="rgba(0,140,220,0.3)" stroke-width="1"/>
+        <circle cx="262" cy="193" r="12" fill="none" stroke="rgba(0,100,180,0.3)" stroke-width="0.8"/>
+        <g stroke="rgba(0,160,255,0.2)" stroke-width="0.5">
+          <line x1="262" y1="169" x2="262" y2="217"/>
+          <line x1="238" y1="193" x2="286" y2="193"/>
+          <line x1="245" y1="176" x2="279" y2="210"/>
+          <line x1="279" y1="176" x2="245" y2="210"/>
+        </g>
+        <circle id="pupR" cx="262" cy="193" r="9" fill="#000a14"/>
+        <circle cx="262" cy="193" r="9" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+        <circle id="glR" cx="257" cy="188" r="4" fill="rgba(255,255,255,0.75)"/>
+        <circle cx="267" cy="197" r="1.5" fill="rgba(255,255,255,0.3)"/>
+      </g>
+      <g clip-path="url(#lcR)">
+        <ellipse id="elidR" cx="262" cy="162" rx="50" ry="31" fill="#0a1a28"/>
+      </g>
+      <path d="M 214 193 Q 262 164 310 193" fill="none" stroke="rgba(0,212,255,0.6)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 214 193 Q 262 222 310 193" fill="none" stroke="rgba(0,212,255,0.2)" stroke-width="1.2" stroke-linecap="round"/>
+      <ellipse cx="262" cy="193" rx="48" ry="30" fill="none" stroke="rgba(0,212,255,0.15)" stroke-width="6" filter="url(#softBlur)"/>
+    </g>
+
+    <g id="noseG">
+      <path d="M 188 215 Q 185 255 180 278 Q 177 290 182 298 Q 190 308 200 309 Q 210 308 218 298 Q 223 290 220 278 Q 215 255 212 215" fill="rgba(0,0,0,0)" stroke="rgba(0,212,255,0.09)" stroke-width="1"/>
+      <path d="M 183 296 Q 200 304 217 296" fill="none" stroke="rgba(0,212,255,0.18)" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="184" cy="302" rx="11" ry="7" fill="#040c14" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+      <ellipse cx="216" cy="302" rx="11" ry="7" fill="#040c14" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+      <ellipse cx="200" cy="296" rx="6" ry="3.5" fill="rgba(0,180,255,0.1)"/>
+    </g>
+
+    <g id="mouthG">
+      <path d="M 192 325 Q 196 318 200 316 Q 204 318 208 325" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>
+      <path id="uLip" d="M 162 335 Q 180 326 200 330 Q 220 326 238 335 Q 222 342 200 340 Q 178 342 162 335 Z" fill="#08161f" stroke="rgba(0,180,210,0.45)" stroke-width="1.3"/>
+      <path id="lLip" d="M 162 335 Q 174 358 200 362 Q 226 358 238 335 Q 222 342 200 340 Q 178 342 162 335 Z" fill="#061018" stroke="rgba(0,180,210,0.3)" stroke-width="1.2"/>
+      <path d="M 162 335 Q 181 325 200 330 Q 219 325 238 335" fill="none" stroke="rgba(0,212,255,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="200" cy="352" rx="20" ry="6" fill="rgba(0,180,255,0.07)"/>
+      <ellipse id="mGlow" cx="200" cy="344" rx="30" ry="5" fill="rgba(0,180,255,0)" opacity="0"/>
+    </g>
+
+    <ellipse cx="200" cy="390" rx="30" ry="10" fill="rgba(0,180,255,0.04)"/>
+    <path d="M 183 400 Q 200 408 217 400" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>
+
+    <g id="ctL">
+      <path d="M 48 220 h 28 v -14 h 10 v -6 h 8" fill="none" stroke="url(#cktG)" stroke-width="1" stroke-dasharray="60" stroke-dashoffset="60">
+        <animate attributeName="stroke-dashoffset" from="60" to="-60" dur="3.2s" repeatCount="indefinite"/>
+      </path>
+      <circle cx="48" cy="220" r="3" fill="rgba(0,212,255,0.6)">
+        <animate attributeName="opacity" values="1;0.2;1" dur="2.4s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M 48 240 h 22 v 10 h 14" fill="none" stroke="url(#cktG)" stroke-width="0.8" stroke-dasharray="50" stroke-dashoffset="50">
+        <animate attributeName="stroke-dashoffset" from="50" to="-50" dur="4s" begin="1s" repeatCount="indefinite"/>
+      </path>
+    </g>
+    <g id="ctR">
+      <path d="M 352 220 h -28 v -14 h -10 v -6 h -8" fill="none" stroke="url(#cktG2)" stroke-width="1" stroke-dasharray="60" stroke-dashoffset="60">
+        <animate attributeName="stroke-dashoffset" from="60" to="-60" dur="2.8s" begin="0.5s" repeatCount="indefinite"/>
+      </path>
+      <circle cx="352" cy="220" r="3" fill="rgba(0,212,255,0.6)">
+        <animate attributeName="opacity" values="0.2;1;0.2" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M 352 240 h -22 v 10 h -14" fill="none" stroke="url(#cktG2)" stroke-width="0.8" stroke-dasharray="50" stroke-dashoffset="50">
+        <animate attributeName="stroke-dashoffset" from="50" to="-50" dur="3.6s" begin="0.3s" repeatCount="indefinite"/>
+      </path>
+    </g>
+
+    <rect x="183" y="78" width="34" height="22" rx="3" fill="rgba(0,20,35,0.8)" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+    <line x1="186" y1="84" x2="186" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
+    <line x1="193" y1="84" x2="193" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
+    <line x1="200" y1="84" x2="200" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
+    <line x1="207" y1="84" x2="207" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
+    <line x1="214" y1="84" x2="214" y2="96" stroke="rgba(0,212,255,0.3)" stroke-width="0.7"/>
+    <line x1="183" y1="86" x2="176" y2="86" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
+    <line x1="183" y1="90" x2="176" y2="90" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
+    <line x1="183" y1="94" x2="176" y2="94" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
+    <line x1="217" y1="86" x2="224" y2="86" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
+    <line x1="217" y1="90" x2="224" y2="90" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
+    <line x1="217" y1="94" x2="224" y2="94" stroke="rgba(0,212,255,0.4)" stroke-width="0.8"/>
+    <circle cx="210" cy="97" r="1.5" fill="rgba(0,212,255,0.5)">
+      <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+
+    <ellipse cx="200" cy="225" rx="158" ry="195" fill="none" stroke="rgba(0,212,255,0.08)" stroke-width="1.5"/>
+
+    <rect id="scanLine" x="42" y="-2" width="316" height="2" fill="url(#cktG)" opacity="0.4">
+      <animate attributeName="y" from="60" to="420" dur="4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0.4;0.4;0" keyTimes="0;0.1;0.9;1" dur="4s" repeatCount="indefinite"/>
+    </rect>
+  </svg>
+  </div>
+
+  <div class="hud" id="hud">
+    <div class="status-row">
+      <span>UNIT-01</span>
+      <span class="status-mid" id="sMid">● ONLINE</span>
+      <span>v3.1.0</span>
+    </div>
+    <div class="state-text" id="sTxt">[ IDLE — OCULAR TRACK ACTIVE ]</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn active" id="btnIdle"     onclick="setState('idle')">IDLE</button>
+    <button class="btn t"      id="btnThinking" onclick="setState('thinking')">THINKING</button>
+    <button class="btn a"      id="btnAlert"    onclick="setState('alert')">ALERT</button>
+    <button class="btn"        id="btnBlink"    onclick="forceBlink()">BLINK</button>
+  </div>
+  <div class="caption">Move your cursor over the face · Pure SVG · Zero frameworks</div>
+</div>
+
+<script>
+  const svg=document.getElementById('faceSvg'),wrap=document.getElementById('faceWrap');
+  const pupL=document.getElementById('pupL'),pupR=document.getElementById('pupR');
+  const glL=document.getElementById('glL'),glR=document.getElementById('glR');
+  const elidL=document.getElementById('elidL'),elidR=document.getElementById('elidR');
+  const lrL=document.getElementById('lrL'),lrR=document.getElementById('lrR');
+  const browL=document.getElementById('browL'),browR=document.getElementById('browR');
+  const mGlow=document.getElementById('mGlow');
+  const sMid=document.getElementById('sMid'),sTxt=document.getElementById('sTxt');
+  const EL={cx:138,cy:193,maxR:11},ER={cx:262,cy:193,maxR:11};
+  let state='idle',isBlinking=false,blinkTimer=null,lastMouse=0,driftA=0,mouthRaf,spinRaf,spinA=0,mT=0;
+  function svgPt(cx,cy){const p=svg.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(svg.getScreenCTM().inverse());}
+  function movePupils(sx,sy){[{p:pupL,g:glL,...EL},{p:pupR,g:glR,...ER}].forEach(e=>{const dx=sx-e.cx,dy=sy-e.cy,d=Math.hypot(dx,dy)||1,s=Math.min(1,e.maxR/d),tx=dx*s,ty=dy*s;e.p.setAttribute('cx',e.cx+tx);e.p.setAttribute('cy',e.cy+ty);e.g.setAttribute('cx',e.cx+tx-5);e.g.setAttribute('cy',e.cy+ty-5);});}
+  document.addEventListener('mousemove',e=>{lastMouse=Date.now();if(state==='thinking')return;const p=svgPt(e.clientX,e.clientY);movePupils(p.x,p.y);});
+  document.addEventListener('touchmove',e=>{lastMouse=Date.now();if(state==='thinking')return;const t=e.touches[0],p=svgPt(t.clientX,t.clientY);movePupils(p.x,p.y);},{passive:true});
+  setInterval(()=>{if(Date.now()-lastMouse<2500||state==='thinking')return;driftA+=0.35+Math.random()*0.2;movePupils(200+Math.cos(driftA)*60,200+Math.sin(driftA*0.65)*40);},2800);
+  function blink(){if(isBlinking)return;isBlinking=true;animLid(0,1,100,()=>setTimeout(()=>animLid(1,0,100,()=>isBlinking=false),100));}
+  function forceBlink(){blink();}
+  function animLid(from,to,ms,cb){const t0=performance.now();function step(now){const t=Math.min((now-t0)/ms,1),v=from+(to-from)*t,y=162+v*62;lrL.setAttribute('y',y-30);lrL.setAttribute('height',230-y);lrR.setAttribute('y',y-30);lrR.setAttribute('height',230-y);elidL.setAttribute('cy',y);elidR.setAttribute('cy',y);if(t<1)requestAnimationFrame(step);else cb&&cb();}requestAnimationFrame(step);}
+  function scheduleBlink(){clearInterval(blinkTimer);blinkTimer=setInterval(()=>{if(Math.random()<0.6)blink();},2500+Math.random()*2500);}
+  scheduleBlink();
+  const irisColors={idle:['#b0f4ff','#00d4ff','#0066cc','#001833'],alert:['#ffaaaa','#ff3344','#880011','#1a0005'],thinking:['#ddaaff','#9944ff','#440099','#0d0025']};
+  function setIris(s){['irisGL','irisGR'].forEach(id=>{const g=document.getElementById(id);if(!g)return;irisColors[s].forEach((c,i)=>g.children[i].setAttribute('stop-color',c));});}
+  const browPaths={idle:['M 90 164 Q 138 148 182 158','M 218 158 Q 262 148 310 164'],alert:['M 90 156 Q 138 143 182 155','M 218 155 Q 262 143 310 156'],thinking:['M 90 164 Q 138 148 182 158','M 218 152 Q 262 150 310 166']};
+  const browColors={idle:'rgba(0,212,255,0.55)',alert:'rgba(255,51,68,0.7)',thinking:'rgba(170,100,255,0.65)'};
+  function setBrows(s){browL.setAttribute('d',browPaths[s][0]);browR.setAttribute('d',browPaths[s][1]);browL.setAttribute('stroke',browColors[s]);browR.setAttribute('stroke',browColors[s]);}
+  function animMouth(s){cancelAnimationFrame(mouthRaf);function step(){mT+=0.05;const v=0.5+0.5*Math.sin(mT*(s==='alert'?5:s==='thinking'?1.8:0.6));const colors={idle:'rgba(0,180,255,',alert:'rgba(255,50,60,',thinking:'rgba(160,80,255,'};const a=s==='alert'?0.25+v*0.5:s==='thinking'?0.15+v*0.25:0.04+v*0.1;mGlow.setAttribute('rx',20+v*(s==='alert'?12:6));mGlow.setAttribute('ry',4+v*(s==='alert'?7:3));mGlow.setAttribute('fill',`${colors[s]}${a.toFixed(2)})`);mGlow.setAttribute('opacity','1');mouthRaf=requestAnimationFrame(step);}step();}
+  function spinPupils(){if(state!=='thinking')return;spinA+=1.8;const r=7,a=spinA*Math.PI/180;[{p:pupL,g:glL,...EL},{p:pupR,g:glR,...ER}].forEach(e=>{const tx=Math.cos(a)*r,ty=Math.sin(a)*r;e.p.setAttribute('cx',e.cx+tx);e.p.setAttribute('cy',e.cy+ty);e.g.setAttribute('cx',e.cx+tx-5);e.g.setAttribute('cy',e.cy+ty-5);});spinRaf=requestAnimationFrame(spinPupils);}
+  const stateData={idle:{label:'● ONLINE',text:'[ IDLE — OCULAR TRACK ACTIVE ]'},thinking:{label:'◌ COMPUTING',text:'[ NEURAL PROCESSING ... ]'},alert:{label:'⚠ WARNING',text:'[ ANOMALY DETECTED ]'}};
+  function setState(s){state=s;cancelAnimationFrame(spinRaf);wrap.className='face-wrap '+(s!=='idle'?s:'');sMid.textContent=stateData[s].label;sTxt.textContent=stateData[s].text;setIris(s);setBrows(s);animMouth(s);scheduleBlink();document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));const map={idle:'btnIdle',thinking:'btnThinking',alert:'btnAlert'};document.getElementById(map[s])?.classList.add('active');if(s==='thinking')spinPupils();}
+  setState('idle');
+</script>

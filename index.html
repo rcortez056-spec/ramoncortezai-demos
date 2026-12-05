@@ -92,6 +92,8 @@ h1 {
 .card.git:hover  { border-color: rgba(0,255,136,0.4); }
 .card.air  { border-color: rgba(255,80,50,0.2); }
 .card.air:hover  { border-color: rgba(255,80,50,0.45); }
+.card.face { border-color: rgba(0,212,255,0.2); }
+.card.face:hover { border-color: rgba(0,212,255,0.5); }
 
 .card-tag {
   font-family: 'JetBrains Mono', monospace;
@@ -109,6 +111,7 @@ h1 {
 .soc .card-tag  { background: rgba(0,229,255,0.08); color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); }
 .git .card-tag  { background: rgba(0,255,136,0.08); color: #00ff88; border: 1px solid rgba(0,255,136,0.2); }
 .air .card-tag  { background: rgba(255,80,50,0.08); color: #ff5032; border: 1px solid rgba(255,80,50,0.2); }
+.face .card-tag { background: rgba(0,212,255,0.08); color: #00d4ff; border: 1px solid rgba(0,212,255,0.2); }
 
 .card-title {
   font-size: 20px;
@@ -169,6 +172,13 @@ footer a:hover { color: var(--fg); }
     <span class="card-tag">GitBridge AI</span>
     <div class="card-title">Natural Language GitHub Interface</div>
     <div class="card-desc">Talk to your repo like it's a teammate. Ask in plain English — commits, diffs, branches, issues. The agent parses intent, routes the query, and shows the action log live.</div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="card face" href="/agent-face.html">
+    <span class="card-tag">UNIT-01</span>
+    <div class="card-title">Agent Face — Interactive AI Interface</div>
+    <div class="card-desc">Wireframe mesh AI face with cursor-tracking pupils, animated circuit traces, and state machine (IDLE / THINKING / ALERT). Pure SVG — zero frameworks, zero canvas.</div>
     <div class="card-arrow">→</div>
   </a>
 
