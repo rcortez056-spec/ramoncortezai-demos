@@ -1,4 +1,4 @@
-# Ramon Cortez AI — Cybersecurity Demo Suite
+# Ramon Cortez AI — AI Systems Demo Suite
 
 Live browser demos showcasing autonomous AI agents for cybersecurity operations. Built with vanilla HTML/CSS/JS — no frameworks, no backends, no dependencies. Open any file directly in a browser.
 
