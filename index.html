@@ -96,6 +96,8 @@ h1 {
 .card.face:hover { border-color: rgba(0,212,255,0.5); }
 .card.ledger { border-color: rgba(184,255,0,0.2); }
 .card.ledger:hover { border-color: rgba(184,255,0,0.4); }
+.card.arena { border-color: rgba(255,77,94,0.25); }
+.card.arena:hover { border-color: rgba(255,77,94,0.5); }
 
 .card-tag {
   font-family: 'JetBrains Mono', monospace;
@@ -115,6 +117,7 @@ h1 {
 .air .card-tag  { background: rgba(255,80,50,0.08); color: #ff5032; border: 1px solid rgba(255,80,50,0.2); }
 .face .card-tag { background: rgba(0,212,255,0.08); color: #00d4ff; border: 1px solid rgba(0,212,255,0.2); }
 .ledger .card-tag { background: rgba(184,255,0,0.08); color: var(--lime); border: 1px solid rgba(184,255,0,0.2); }
+.arena .card-tag { background: rgba(255,77,94,0.08); color: #ff4d5e; border: 1px solid rgba(255,77,94,0.25); }
 
 .card-title {
   font-size: 20px;
@@ -196,6 +199,13 @@ footer a:hover { color: var(--fg); }
     <span class="card-tag">LEDGER</span>
     <div class="card-title">Public Ledger Verifier</div>
     <div class="card-desc">Transparency portal for clients, auditors, and grant reviewers. Paste any claim hash to verify its integrity against the tamper-evident SHA-256 hash-chained immutable ledger in real time.</div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="card arena" href="https://adversarial-evolution-arena.vercel.app/" target="_blank" rel="noopener">
+    <span class="card-tag">ARENA</span>
+    <div class="card-title">Adversarial Evolution Arena</div>
+    <div class="card-desc">Red and blue agent swarms fight over a live system topology. The graph fractures, grows airlocks, and rewires itself to survive. Every mutation is SHA-256 hash-chained and replayable, and the hardened architecture exports as LangGraph code. Simulated threats.</div>
     <div class="card-arrow">→</div>
   </a>
 </div>
