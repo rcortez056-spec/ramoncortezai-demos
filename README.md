@@ -17,8 +17,8 @@ The ceiling-level demo. An AI that reasons through cybersecurity threats step by
 - 5-step reasoning chain per threat: Domain Age → DKIM → SPF → Payload Analysis → Confidence Score
 - Autonomous verdicts: **BLOCK / QUARANTINE / ESCALATE / CLEAR**
 - Full explainability — every decision shows its reasoning trail
-- Immutable reasoning ledger at the bottom (append-only, hash-chained)
-- 5 real threat templates cycling every 8.5 seconds
+- Simulated reasoning ledger at the bottom (the hashes shown are random demo values, not a real chain)
+- 5 scripted threat templates cycling every 8.5 seconds (nothing is analyzed live)
 - Live stats: threats analyzed, blocks, clears, avg confidence, ledger entries
 
 **Design:** Deep space black + electric gold. Deliberately minimal — the reasoning chain IS the UI.
