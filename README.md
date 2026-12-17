@@ -33,9 +33,9 @@ Three AI systems unified into one live command center. Real-time threat feed, li
 **What it shows:**
 - **Email Threat Detector** (cyan) — classifies inbound email threats
 - **Sentinel Guard Engine** (pink) — behavioral anomaly detection
-- **Immutable State Ledger** (lime) — append-only audit chain
+- **State Ledger** (lime) — simulated audit chain (demo hashes)
 - Live threat severity chart (canvas)
-- Hash-chain audit trail updating every 2.5 seconds
+- Simulated audit trail updating every 2.5 seconds
 
 **Design:** High-contrast, colorful, eye-catching. Built to stop a decision-maker mid-scroll.
 
@@ -74,12 +74,12 @@ An interactive wireframe mesh AI face with cursor-tracking pupils, animated circ
 ### 🔒 Airlock — Egress & API Action Firewall
 **`airlock-demo.html`**
 
-Intercepts every outbound agent API call before it fires — scoring it against a threat rules engine. Every verdict is logged to a tamper-evident immutable ledger.
+Intercepts every outbound agent API call before it fires — scoring it against a threat rules engine. The ledger in this demo is simulated (demo hashes, not a real chain). The working tool is the airlock repo.
 
 **What it shows:**
 - Real-time interception of outbound API calls
 - Threat scoring rules engine: **BLOCK / QUARANTINE / ALLOW**
-- SHA-256 hash-chained immutable verdict ledger
+- Simulated verdict ledger (demo hashes)
 - Live call feed with risk scores and action log
 
 **Design:** Dark background, red/orange accent — urgency and control.
@@ -89,12 +89,12 @@ Intercepts every outbound agent API call before it fires — scoring it against 
 ### 📋 Public Ledger Verifier — Transparency Portal
 **`public-ledger.html`**
 
-External-facing audit interface. Clients, compliance reviewers, and grant auditors can verify any claim hash against the tamper-evident SHA-256 hash-chained immutable ledger in real time.
+External-facing audit interface. Clients, compliance reviewers, and grant auditors can verify any claim hash against a simulated demo ledger.
 
 **What it shows:**
 - Paste any claim hash → instant chain verification with full record
 - Live audit ledger with rolling entries (BLOCK / ALLOW / QUARANTINE)
-- Chain integrity banner — confirms no tampering detected
+- Chain integrity banner (simulated)
 - Stats: total entries, blocked, allowed, quarantined, integrity %
 - Click any hash in the table to auto-load it into the verify input
 

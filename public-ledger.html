@@ -441,8 +441,8 @@ footer a:hover { color: var(--fg); }
   <div class="integrity-left">
     <div class="integrity-dot"></div>
     <div>
-      <div class="integrity-label">Chain Integrity: Verified</div>
-      <div class="integrity-status">All hashes validated — no tampering detected</div>
+      <div class="integrity-label">Chain Integrity: Simulated</div>
+      <div class="integrity-status">Demo data: the hashes here are simulated, not a real chain</div>
     </div>
   </div>
   <div class="integrity-stats">
@@ -456,7 +456,7 @@ footer a:hover { color: var(--fg); }
   <div class="page-header">
     <div class="page-tag">LEDGER</div>
     <h1>Transparency Portal</h1>
-    <p>External-facing audit interface. Clients, compliance reviewers, and grant auditors can verify any claim hash against the tamper-evident SHA-256 hash-chained immutable ledger in real time.</p>
+    <p>External-facing audit interface. Clients, compliance reviewers, and grant auditors can verify any claim hash against this simulated demo ledger in real time.</p>
   </div>
 
   <!-- VERIFY -->
@@ -474,7 +474,7 @@ footer a:hover { color: var(--fg); }
     <div class="stat-tile">
       <div class="stat-label">Total Entries</div>
       <div class="stat-value" id="statTotal">0</div>
-      <div class="stat-sub">hash-chained records</div>
+      <div class="stat-sub">simulated records</div>
     </div>
     <div class="stat-tile">
       <div class="stat-label">Blocked</div>
@@ -501,7 +501,7 @@ footer a:hover { color: var(--fg); }
   <!-- LEDGER TABLE -->
   <div class="ledger-panel">
     <div class="ledger-header">
-      <div class="ledger-header-title">Immutable Audit Ledger</div>
+      <div class="ledger-header-title">Simulated Audit Ledger</div>
       <div class="live-badge"><div class="live-dot"></div> Live</div>
     </div>
     <div class="table-wrap">
@@ -524,7 +524,7 @@ footer a:hover { color: var(--fg); }
 
 <footer>
   <a href="https://linkedin.com/in/ramon-cortez-a227a2112" target="_blank">linkedin.com/in/ramon-cortez-a227a2112</a>
-  &nbsp;·&nbsp; Powered by SHA-256 hash-chain · Tamper-evident by design
+  &nbsp;·&nbsp; Simulated demo · hashes are demo values
 </footer>
 
 <script>
@@ -696,7 +696,7 @@ function verify() {
     result.innerHTML =
       `✗ NOT FOUND  ·  Hash not present in this ledger\n` +
       `Query: ${input.substring(0, 40)}${input.length > 40 ? '…' : ''}\n` +
-      `Status: Unverified — potential tampering or unknown source`;
+      `Status: Not found in this demo ledger`;
   }
 }
 
